@@ -1,16 +1,1052 @@
-<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Algebra w 3D | Macierze, Gauss i wyznaczniki</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#071321;color:#f1f5fb;font:16px/1.45 system-ui,sans-serif;--a:#61ebcf;--m:#b3c5db;--l:#294056}main,header{width:min(1120px,93%);margin:auto}header,.row,.bar,nav,footer{display:flex;align-items:center;gap:12px}header{justify-content:space-between;padding:18px 0;border-bottom:1px solid var(--l)}strong{display:flex;align-items:center;gap:10px;font-size:21px;letter-spacing:-.7px}b{color:var(--a)}button,a{color:inherit;text-decoration:none;background:transparent;border:1px solid var(--l);border-radius:11px;padding:10px 15px;cursor:pointer;font:600 15px system-ui}button:hover,a:hover,button:focus-visible,a:focus-visible{border-color:var(--a);color:var(--a)}button[aria-pressed=true],#run{color:#061b23;background:var(--a);border-color:var(--a)}nav{gap:4px}nav button{color:var(--m);border-color:transparent}.row{margin-top:24px;justify-content:space-between}.row button,header a{font-size:14px;color:var(--m)}small{font-size:13px;font-weight:700;letter-spacing:1.6px;color:var(--a)}h1,h2{letter-spacing:-.04em;margin:0;font-size:clamp(25px,3vw,40px);line-height:1.15}p{margin:8px 0 16px;color:var(--m)}.panes{display:grid;grid-template-columns:1.24fr 1fr;gap:14px}canvas{display:block;width:100%;height:100%;object-fit:contain;background:#0c2034;border-radius:16px}#figure{touch-action:none;cursor:grab}#math{background:#102339}.bar{margin:16px 0}#run{min-width:106px}input{min-width:55px;flex:1;accent-color:var(--a);cursor:pointer}time{font-variant-numeric:tabular-nums;font-size:14px;color:var(--m)}#steps,.answers{display:flex;flex-wrap:wrap;gap:7px}#steps button{font-size:14px;padding:8px 12px;color:var(--m)}#steps button[aria-current=true]{background:#183c43;color:var(--a);border-color:#39756f}#note{color:#ffd681;font-weight:550;font-size:clamp(16px,1.8vw,22px);margin:18px 0}section{border-top:1px solid var(--l);padding:24px 0;margin-top:24px}h2{font-size:26px;margin:12px 0 20px}footer{justify-content:space-between;color:var(--m);font-size:14px;border-top:1px solid var(--l);padding:20px 0 36px}#feedback{min-height:26px}.ok{color:var(--a)}.try{color:#ffd681}#next{margin-top:4px}button:disabled{opacity:.55} @media(max-width:740px){header{flex-wrap:wrap;gap:10px;padding:10px 0}nav{width:100%;order:3}nav button{flex:1;padding:10px 4px}.panes{grid-template-columns:1fr;gap:10px}canvas{height:auto}#math{max-height:380px}.row{margin:15px 0 7px}#run{min-width:88px;padding:10px}.bar{gap:8px}#steps button{flex-grow:1}footer{flex-wrap:wrap}.row button{padding:7px}small{font-size:12px}strong{font-size:19px}}
-@media(max-width:900px){header{flex-wrap:wrap}nav{width:100%;order:3}nav button{flex:1;padding:9px 3px;font-size:14px}}.row div{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}@media(max-width:530px){.row{align-items:flex-start;flex-direction:column;gap:8px}.row button{font-size:13px}}#steps button[aria-current=true]{border-color:#61ebcf}#steps button:focus-visible{outline:2px solid white}</style>
-<header><strong><svg width="35" height="37" viewBox="0 0 40 42" stroke="#61ebcf" stroke-width="2" fill="none"><path d="M20 2 37 12V30L20 40 3 30V12Z M3 12 20 22 37 12M20 22V40"/><path fill="#61ebcf44" d="M3 12 20 2 37 12 20 22Z"/></svg>Algebra w 3D</strong><nav><button id="mac">Mnożenie macierzy</button><button id="gau">Metoda Gaussa</button><button id="det">Wyznacznik</button></nav><a id="test" href="#zadania">Sprawdź się</a></header>
-<main><div class="row"><small id="part"></small><div><button id="copy">Kopiuj link do lekcji</button><button id="reset">Przywróć widok</button></div></div><h1 id="title"></h1><p id="subtitle"></p>
-<div class="panes"><canvas id="figure" tabindex="0" aria-label="Model 3D. Obróć, przeciągając lub używając klawiszy strzałek."></canvas><canvas id="math" aria-label="Macierz i obliczenia dla tego kroku"></canvas></div>
-<div class="bar"><button id="run">Odtwórz</button><input id="seek" type="range" min="0" step=".01" aria-label="Pozycja w lekcji"><time></time><button id="speed" aria-label="Zmień tempo">1×</button></div><div id="steps"></div><p id="note"></p>
-<p>Przeciągnij bryłę lub płaszczyznę, żeby zmienić kąt patrzenia. Wybierz krok, żeby zobaczyć wynik, a potem naciśnij „Odtwórz”, żeby obejrzeć ten krok.</p>
-<section id="zadania"><small id="score"></small><h2 id="q"></h2><div class="answers"></div><p id="feedback" aria-live="polite"></p><button id="next" hidden>Kolejne pytanie</button></section>
-<footer>Algebra w 3D · Nauka przez eksperyment<button id="other"></button></footer></main>
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Macierze · Algebra w 3D</title>
+<meta name="description" content="Interaktywny kurs macierzy po polsku. Przykłady krok po kroku, animacje 3D, kalkulator, losowe zadania i próbny egzamin z algebry liniowej.">
+<meta name="theme-color" content="#081422">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%2362edcf' d='M16 0 30 8 16 16 2 8Z M2 11 15 18V32L2 25Z M30 11 17 18V32L30 25Z'/%3E%3C/svg%3E">
+<style>*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#081321;--panel:#102238;--muted:#a9bdd3;--text:#edf5ff;--line:#25394f;--accent:#62edcf;--gold:#ffd183;--dim:#829ab4;--deep:#0b1a2b}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.53 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{width:min(1100px,92vw);margin-inline:auto}
+a{color:inherit;text-decoration:none}
+button,input,select,.btn{font:inherit;background:var(--deep);color:inherit;border:1px solid #334a61;border-radius:10px;padding:10px 15px}
+button,.btn,.flex,nav,header a,.top,footer,.item,.search,.back,.crumbs a,.tip,.eyebrow,.scene>div{display:flex;align-items:center;gap:10px}
+.flex{flex-wrap:wrap}
+.between,.top,footer{justify-content:space-between}
+button,.btn{cursor:pointer;justify-content:center;line-height:1.35;min-height:44px;font-weight:600;font-size:15px;transition:background .16s,border-color .16s,color .16s}
+button:hover:not(:disabled),.btn:hover,.search:focus-within{color:var(--accent);border-color:#52a698}
+.primary,button[aria-pressed=true]{color:#052322;background:var(--accent);border-color:transparent;font-weight:700}
+button.primary:hover:not(:disabled),.primary:hover{color:#031822;background:#8efbe3;border-color:transparent}
+.light{padding:7px 9px;border-color:transparent;background:none;font-size:14px;color:var(--muted)}
+button:disabled{opacity:.5;cursor:default}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid #85efed;outline-offset:3px}
+main{min-height:77vh;outline:none!important}
+.skip{position:fixed;top:-150px;left:8px;z-index:5;padding:12px;background:var(--panel)}.skip:focus{top:0}
+svg{flex:none}
+b,.success,small,.back:hover,footer a:hover,.crumbs a:hover{color:var(--accent)}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{line-height:1.2;font-weight:700;letter-spacing:-.038em;text-wrap:balance}
+h1{font-size:clamp(30px,4vw,47px);margin-top:9px}
+h2{font-size:clamp(23px,2.4vw,30px)}
+h3{font-size:18px}
+p{color:var(--muted);margin:10px 0 16px}
+.intro{font-size:clamp(16px,1.8vw,18px);max-width:780px;margin:12px 0 28px}
+.panel,dialog{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,30px);min-width:0}
+header{border-bottom:1px solid var(--line);background:#091523}
+.top{min-height:78px}
+.logo{font-size:23px;font-weight:750;letter-spacing:-1px;line-height:1;white-space:nowrap}
+nav{gap:4px}
+nav a{font-size:14px;font-weight:570;color:var(--muted);padding:11px 14px;gap:8px;border-radius:10px}
+nav a:hover,.item:hover,#groups a:hover{background:#12243a;color:white}
+nav a[aria-current=page]{background:#103433;color:var(--accent)}
+#progress{background:none;border:none;padding:6px;color:var(--text);font-size:14px;font-variant-numeric:tabular-nums}
+.faint,.hint,footer{color:var(--muted);font-size:14px;font-weight:450}
+.ring{display:block;width:24px;aspect-ratio:1;border-radius:50%;background:conic-gradient(var(--accent) var(--pct),#31465e 0);mask:radial-gradient(circle,#0000 50%,#000 55%)}
+#progress:hover .ring{background:var(--accent)}
+footer{margin-top:55px;padding:22px 0 35px;border-top:1px solid var(--line)}
+dialog{width:min(460px,94vw);color:inherit}
+dialog::backdrop{background:#010810ba;backdrop-filter:blur(5px)}
+dialog a{display:flex;justify-content:space-between;padding:11px 0;border-top:1px solid var(--line)}
+dialog a:hover{color:var(--accent)}
+/* Plan kursu */
+.hero{position:relative;display:grid;grid-template-columns:47% 53%;align-items:center;padding:10px 0 22px;isolation:isolate}
+.hero:after{content:'';position:absolute;inset:0 0 0 34%;z-index:-1;background:radial-gradient(ellipse at 60% 48%,#1432578c,transparent 68%)}
+.eyebrow,.label,.pr small{color:var(--accent);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1.65px}
+.eyebrow:before{content:'';width:26px;height:2px;background:var(--accent)}
+.copy{padding-block:29px}
+.copy h1{font-size:clamp(60px,6.6vw,86px);font-weight:730;letter-spacing:-.065em;line-height:1.12;margin:12px 0 14px}
+.copy h1 span{color:var(--accent)}
+.copy p{font-size:clamp(17px,1.65vw,19px);max-width:475px;line-height:1.6;margin:0 0 29px;letter-spacing:-.012em}
+.copy .btn{min-height:50px;padding-inline:21px;gap:11px;font-size:16px;border-radius:11px}
+.copy .flex{gap:13px}
+.scene{position:relative;min-width:0}
+#cube{display:block;width:100%;aspect-ratio:600/380;touch-action:none;cursor:grab}
+#cube:active,#figure:active{cursor:grabbing}
+.scene>div{position:absolute;bottom:0;justify-content:center;width:100%;color:#96afc7;font-size:13px;pointer-events:none;gap:6px}
+#plan{border-top:1px solid var(--line);padding-top:27px}
+.planhead{margin-bottom:22px}
+.search{width:260px;padding-left:13px;color:var(--muted);background:#0d1d2e;border:1px solid var(--line);border-radius:10px;gap:0}
+.search input{padding:10px 11px;font-size:14px;min-width:0;flex:1;background:none;border:none;outline:none}
+.search input::placeholder{color:#95abc4}
+.course,.demo{display:grid;grid-template-columns:30% minmax(0,1fr);gap:clamp(16px,3vw,37px)}
+#groups,#stages{display:grid;align-content:start;gap:7px}
+#groups a,#stages button{display:flex;align-items:center;gap:14px;padding:16px;color:#c5d5e6;border-radius:12px;font-size:15px;font-weight:580;border:1px solid transparent;letter-spacing:-.01em;line-height:1.45}
+#groups a[aria-current=true],#stages [aria-current=true]{border-color:#246058;background:#0f3236;color:var(--accent)}
+#groups svg{color:var(--co)}
+#groups small{margin-left:auto;font-size:13px;font-weight:600;min-width:23px;text-align:center;border-radius:6px;color:var(--muted);background:#ffffff0b}
+#groups [aria-current=true] small{background:#63f1c820;color:var(--accent)}
+#list{border-radius:16px;background:#0e1e31;border:1px solid var(--line);overflow:hidden;align-self:start}
+.empty{padding:8px 18px}
+.item{gap:18px;padding:17px 22px;transition:background .16s}
+.item+.item{border-top:1px solid var(--line)}
+.item h3{margin:0 0 4px;letter-spacing:-.015em;font-weight:630;font-size:17px}
+.item div span{display:block;font-size:13px;color:var(--muted)}
+.item i{font-style:normal;padding-inline:4px}
+.item>svg{margin-left:auto;color:var(--dim)}
+.item:hover>svg,.item:hover h3{color:var(--accent)}
+.num,#stages small,.options small{display:grid;place-items:center;flex:none;width:39px;height:39px;color:#b1cce3;background:#192f46;border-radius:10px;font:600 15px ui-monospace,monospace}
+.num.passed{color:var(--accent);background:#16433e}
+/* Lekcje */
+.crumbs{padding:18px 0 23px;color:var(--muted);font-size:14px;font-weight:600}
+.rule,.tip{padding:17px 21px;border-radius:12px;margin:20px 0 26px;background:#102e35;color:#bef5ed}
+.tip{align-items:flex-start;color:#f6d69e;background:#29262a}
+#stages button{justify-content:flex-start;background:none;padding:12px;text-align:left;gap:11px}
+#stages small,.options small{width:28px;height:28px;font-size:14px;border-radius:8px}
+#stages [aria-current=true] small{background:#236359;color:white}
+article{display:flex;flex-direction:column;justify-content:space-between}
+article h2,#title{font-size:clamp(21px,2.3vw,27px);margin-top:8px}
+article p{margin-bottom:22px}
+.visual{border-radius:13px;background:#081829;padding:18px 10px;min-height:145px;display:grid;align-content:center;grid-template-columns:minmax(0,1fr)}
+.flow{margin-top:22px}
+.links,.lessonfoot{margin-block:24px}
+#quick{scroll-margin:20px}
+.question{font-size:clamp(19px,2.2vw,24px);font-weight:620;letter-spacing:-.02em;margin:19px 0}
+.options{display:flex;gap:10px;flex-wrap:wrap}
+.options button{flex:1 1 155px;text-align:left;justify-content:flex-start;min-height:60px;font-size:16px;font-weight:500;overflow-wrap:anywhere}
+button.good,button.wrong{opacity:1}
+button.good{color:var(--accent);border-color:var(--accent)}
+.caution,button.wrong{color:var(--gold);border-color:var(--gold)}
+#feedback:not(:empty),#continue:not(:empty){margin-top:18px}
+#continue{display:flex;gap:15px;align-items:center;flex-wrap:wrap}
+.back{color:var(--muted);font-weight:600;font-size:15px}
+.lessonfoot{gap:20px}
+.equation{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px;line-height:1.5;font-weight:500;font-size:clamp(17px,2vw,21px);margin:12px 0;letter-spacing:.005em;font-variant-numeric:tabular-nums;text-align:center}
+.equation>span{display:block;max-width:100%;overflow-x:auto;overflow-wrap:normal;padding:2px 0}
+.matrix{display:inline-table;position:relative;border-spacing:4px 3px;padding:1px 5px;vertical-align:middle;line-height:1.4;white-space:nowrap;border-inline:2px solid #9db8d1;background:linear-gradient(to right,#9db8d1 7px,transparent 7px calc(100% - 7px),#9db8d1 calc(100% - 7px)) top/100% 2px no-repeat,linear-gradient(to right,#9db8d1 7px,transparent 7px calc(100% - 7px),#9db8d1 calc(100% - 7px)) bottom/100% 2px no-repeat}
+.matrix>span{display:table-row}
+.matrix>span>span{display:table-cell;text-align:center;min-width:1.8em;padding:3px 4px;border-radius:5px}
+.matrix .lit{background:#13514f;color:#83ffdf;font-weight:700}
+.matrix .split{border-left:2px solid #82a2bd;border-radius:0 5px 5px 0;padding-left:8px}
+/* Modele */
+.panes{display:grid;grid-template-columns:1.24fr 1fr;gap:14px}
+.panes canvas{display:block;width:100%;height:100%;object-fit:contain;background:#0c2034;border-radius:16px}
+#figure{touch-action:none;cursor:grab}#math{background:#102339}
+.bar{margin:16px 0;display:flex;align-items:center;gap:12px}
+#run{min-width:106px}
+#seek{min-width:44px;flex:1;accent-color:var(--accent);cursor:pointer;padding:0}
+time{font-variant-numeric:tabular-nums;font-size:14px;color:var(--muted)}
+#steps{display:flex;flex-wrap:wrap;gap:7px}
+#steps button{font-size:14px;padding:8px 12px;color:var(--muted)}
+#steps button[aria-current=true]{background:#183c43;color:var(--accent);border-color:var(--accent)}
+#note{color:var(--gold);font-weight:550;font-size:clamp(16px,1.8vw,22px);margin:18px 0}
+/* Narzędzia */
+.tools{margin-top:40px}
+.tools h1{margin-top:0}
+.sheet{columns:2;column-gap:20px}
+.sheet section{break-inside:avoid;margin-bottom:20px}
+.sheet h2{margin-bottom:18px;font-size:24px}
+.sheet a{color:var(--accent);font-weight:600}
+.sheet a:hover{text-decoration:underline}
+.sheet p{margin:4px 0 17px}
+@media(max-width:1020px){
+ nav a{padding:10px 9px;font-size:13px;gap:5px}
+ .course,.demo{grid-template-columns:33% minmax(0,1fr)}
+ .copy p{font-size:17px}
+ #groups a{padding:13px 10px;gap:8px;font-size:14px}
+}
+@media(max-width:890px){
+ .top{flex-wrap:wrap;padding:16px 0 8px;gap:11px}
+ nav{order:3;justify-content:space-between;width:100%;gap:0}
+ nav a{font-size:14px;gap:8px}
+ .copy .btn{padding-inline:13px;font-size:15px}
+ .hero{grid-template-columns:50% 50%}
+ .scene>div{bottom:-12px}
+ .logo svg{width:29px;height:32px}
+ .course,.demo{grid-template-columns:1fr}
+ #groups{grid-template-columns:repeat(auto-fit,minmax(188px,1fr))}
+ #stages{display:flex;flex-wrap:wrap}
+ #stages button{padding:7px 9px;font-size:14px}
+ .sheet{columns:1}
+}
+@media(max-width:740px){
+ .hero{grid-template-columns:1fr;text-align:center;gap:0;padding:24px 0}
+ .copy{padding:0}
+ .eyebrow,.copy .flex{justify-content:center}
+ .eyebrow:before{display:none}
+ .copy h1{margin:4px 0 10px;font-size:clamp(48px,12vw,66px)}
+ .copy p{margin:0 auto 17px;font-size:16px;max-width:435px}
+ .scene{width:min(405px,100%);margin:5px auto 0}
+ .scene>div{bottom:-8px;font-size:12px}
+ .hero:after{inset:30% 0 0}
+ nav a{flex-direction:column;font-size:12px;gap:5px;flex:1;line-height:1.3;text-align:center;padding:8px 3px}
+ .panes{grid-template-columns:1fr;gap:10px}
+ .panes canvas{height:auto}
+ #math{max-height:380px}
+ #run{min-width:83px;padding:9px}
+ .bar{gap:7px}
+ #steps button{flex-grow:1}
+ .tools{margin-top:24px}
+ #stages button{font-size:0;gap:0;min-width:38px;min-height:38px;padding:4px}
+ #stages small{font-size:15px}
+ .tip,.rule{padding:13px 15px}
+ .question{margin-block:14px}
+}
+@media(max-width:520px){
+ .top{padding-top:8px;gap:6px}
+ .logo{font-size:21px}
+ .copy .btn,.lessonfoot .btn,.links .btn{font-size:14px;gap:6px;min-height:44px;padding-inline:12px}
+ .copy .flex{gap:9px}
+ #plan{padding-top:18px}
+ .planhead{margin-bottom:15px}
+ .search{width:50%;padding-left:9px}
+ .search input{padding:9px 7px;font-size:16px}
+ #groups{grid-template-columns:1fr 1fr;gap:5px}
+ #groups a{font-size:13px;padding:10px 8px;line-height:1.3;letter-spacing:0}
+ #groups small{display:none}
+ #groups a:last-child{grid-column:span 2;justify-content:center}
+ .course{gap:14px}
+ .item{padding:14px 12px;gap:12px}
+ .item h3{font-size:16px}
+ .num{width:32px;height:34px;font-size:14px}
+ .hint,footer,.light,.crumbs{font-size:13px}
+ .crumbs{padding:10px 0 14px;gap:4px}
+ .intro{margin-bottom:18px}
+ .bar button{padding:8px;font-size:14px}
+ #stages{gap:3px}
+ .equation{gap:6px;font-size:16px}
+ .matrix{border-spacing:2px 2px;padding:1px 3px}
+ .matrix>span>span{min-width:1.55em;padding:3px}
+ .options button{flex-basis:100%}
+ .visual{padding:10px 4px}
+ .scene{width:94%}
+ .links{gap:7px}
+}
+@media(max-width:390px){
+ nav a{font-size:11px}
+ #groups a{gap:5px;font-size:12px}
+ .copy .btn{padding:9px 10px;font-size:13px}
+ .scene{margin-top:9px}
+}
+@page{size:A4;margin:13mm}
+@media print{
+ :root{color-scheme:light;--text:black;--bg:white;--muted:#233;--panel:white;--accent:#154b4d;--line:#aaa}
+ header,footer,#print,.skip,.wzory .intro{display:none!important}
+ .wrap{width:auto}.tools{margin:0 0 5mm}
+ .tools h1{font-size:18pt}
+ .sheet{columns:2;column-gap:8mm;font-size:9pt;line-height:1.3}
+ .sheet h2{font-size:12pt;margin-bottom:2mm}
+ .sheet section{padding:0;border:none;margin-bottom:4mm}
+ .sheet p{margin:1mm 0 2mm}
+}
+
+.switch{margin-bottom:20px}
+.switch [aria-current=true]{background:#123a3f;border-color:#246058;color:var(--accent)}
+.board .calc-pickers{margin-top:22px}
+.board input{min-width:0;width:100%;font-size:16px;background:var(--bg);padding:10px}
+.board h2{margin:8px 0}
+.board-preview,.board .final{font-size:19px;color:var(--accent);margin:18px 0;overflow-wrap:anywhere}
+.board-preview{text-align:center;background:var(--bg);padding:12px;border-radius:10px}
+.board details{margin-top:22px;cursor:pointer;overflow-wrap:anywhere}
+.board summary{color:var(--muted)}
+.board .final h3{margin-top:10px}
+.board .calc-sum{margin-bottom:12px}
+
+.pr{color:var(--text);overflow-wrap:anywhere}
+.pr .pr-top,.pr .pr-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pr .pr-top{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:18px}
+.pr .pr-top label{display:flex;gap:12px;align-items:center;flex-wrap:wrap;color:var(--muted);max-width:100%}
+.pr .pr-top select{max-width:100%}
+.pr .pr-body{display:grid;grid-template-columns:1.2fr 1fr;gap:24px;padding:26px 0;align-items:center}
+.pr .pr-body>div{min-width:0}
+.pr h2{line-height:1.3;font-size:clamp(20px,2.1vw,26px);margin:8px 0 16px}
+.pr .pr-answer{background:var(--bg);border-radius:14px;text-align:center;padding:20px 10px 12px}
+.pr .pr-answer p{font-size:14px;margin:12px 0;color:var(--muted)}
+.pr .pr-grid{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:7px;max-width:min(100%,calc(var(--n)*92px + 20px));margin:16px auto 0}
+.pr .pr-grid label{display:grid;min-width:0;gap:6px;color:var(--muted)}
+.pr .pr-matrix{background:linear-gradient(to right,var(--muted) 7px,transparent 7px calc(100% - 7px),var(--muted) calc(100% - 7px)) top/100% 2px no-repeat,linear-gradient(to right,var(--muted) 7px,transparent 7px calc(100% - 7px),var(--muted) calc(100% - 7px)) bottom/100% 2px no-repeat;border-inline:2px solid var(--muted);padding:5px 8px}
+.pr .pr-grid input{width:100%;min-width:0;min-height:44px;text-align:center;font-size:17px;padding:6px 3px;background:var(--panel);cursor:text}
+.pr input[aria-invalid=true]{border-color:var(--gold);outline:1px solid var(--gold)}
+.pr input[aria-invalid=false]{border-color:var(--accent)}
+.pr .pr-good{color:var(--accent)}
+.pr .pr-warn{color:var(--gold)}
+.pr .pr-msg:not(:empty),.pr .pr-steps:not(:empty){border-top:1px solid var(--line);padding-top:16px;margin-top:18px}
+.pr .pr-msg button{margin:4px}
+.pr li{margin:12px 0}
+.pr details{padding:14px 0;border-top:1px solid var(--line)}
+.pr summary{cursor:pointer;font-weight:600}
+.pr summary span{margin-left:10px;font-size:14px}
+.pr details[open] summary{margin-bottom:20px}
+.pr progress{accent-color:var(--accent);height:12px;max-width:100%}
+.pr .pr-count{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pr [data-do="share"]{color:var(--accent)}
+@media(max-width:750px){.pr .pr-count,.pr .pr-top .pr-tools{width:100%}.pr progress{flex:1;min-width:60px}}
+@media(max-width:750px){.pr .pr-body{grid-template-columns:1fr;gap:16px;padding:18px 0}.pr .pr-tools button{flex-grow:1}.pr .pr-tools,.pr .pr-top{gap:8px}.pr ol{padding-left:22px}}
+
+.calc-app{min-width:0}
+.calc-pickers,.calc-actions,.calc-editors{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.calc-pickers{align-items:flex-end}
+.calc-pickers label{display:grid;flex:1;min-width:90px;gap:6px;color:var(--muted);font-size:14px}
+.calc-pickers label:first-child{flex:3;min-width:min(100%,235px)}
+.calc-pickers select,.calc-editor input{background:var(--bg);color:var(--text);border-radius:9px;border:1px solid var(--line);font-size:16px;min-width:0;padding:10px;width:100%}
+.calc-app :is(input,select):focus{outline:2px solid var(--accent)}
+.calc-editors{align-items:flex-start;justify-content:center;gap:20px 6%;margin:24px 0}
+.calc-editor{text-align:center;color:var(--muted);font-variant-numeric:tabular-nums;max-width:100%}
+.calc-editor b{color:var(--accent);margin-right:5px}
+.calc-grid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,70px));gap:7px;margin-top:8px;position:relative;padding:5px 10px}
+.calc-grid::before,.calc-grid::after{position:absolute;content:"";top:0;bottom:0;width:6px;border:2px solid var(--muted)}
+.calc-grid::before{left:0;border-right:none}
+.calc-grid::after{right:0;border-left:none}
+.calc-editor input{text-align:center;padding:11px 1px;cursor:text}
+.calc-app input[aria-invalid=true]{border-color:var(--gold)}
+.calc-app form p{font-size:14px;color:var(--muted)}
+.calc-msg{color:var(--gold);margin:10px 0;font-weight:600}
+.calc-out{scroll-margin-top:85px}
+.calc-out>.panel{margin-top:18px;overflow:auto}
+.calc-out h2{margin:0 0 16px;font-size:22px}
+.calc-answer h2,.calc-work li::marker{color:var(--accent);font-weight:700}
+.calc-work ol{margin:0;padding-left:22px}
+.calc-work li{padding:14px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.calc-sum,.calc-answer>div{overflow:auto;max-width:100%;margin-top:8px}
+.calc-sum>*,.calc-answer>div>*{width:max-content;min-width:100%;overflow-wrap:normal}
+.calc-actions button{flex-grow:1}
+@media(min-width:650px){.calc-actions button{flex:0 0 auto}.calc-work li{padding:18px 4px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Przejdź do treści</a>
+<header><div class="wrap top">
+<a class="logo" href="#kurs" aria-label="Algebra w 3D, strona główna"><svg width="35" height="38" viewBox="0 0 36 40" fill="none" aria-hidden="true"><path fill="#66efd2" d="M18 1 34 10 18 19 2 10Z"/><path fill="#34bda8" d="M1 12 17 21V39L1 30Z"/><path fill="#93b3ff" d="M35 12 19 21V39L35 30Z"/><path stroke="#081422" stroke-width="1.7" d="M1 21 18 30 35 21M9 35V16L26 5M27 35V16L10 5"/></svg><span>Algebra <b>3D</b></span></a>
+<nav aria-label="Menu główne"></nav>
+<button id="progress" aria-label="Twój postęp"></button>
+</div></header>
+<main id="content" class="wrap" tabindex="-1"><noscript>Włącz JavaScript, aby skorzystać z interaktywnego kursu.</noscript></main>
+<footer class="wrap"><span>Algebra 3D &nbsp;·&nbsp; Algebra liniowa</span><a href="https://github.com/robert-lukowski/MATH">GitHub ↗</a></footer>
+<dialog id="stats" aria-labelledby="statsTitle"></dialog>
 <script>
-const el=s=>document.querySelector(s),stage=document.createElement('canvas'),title=el('#title'),sub=el('#subtitle'),note=el('#note'),fig=el('#figure'),math=el('#math'),seek=el('#seek'),run=el('#run')
+'use strict'
+
+// base.js
+const lessons=[]
+const $=s=>document.querySelector(s)
+const main=$('main')
+const paths={
+ book:'M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20',
+ calc:'M6 2H18Q20 2 20 4V20Q20 22 18 22H6Q4 22 4 20V4Q4 2 6 2ZM8 7H16M8 12H8.2M12 12H12.2M16 12H16.2M8 17H8.2M12 17H12.2M16 17H16.2',
+ target:'M21 12A9 9 0 1 1 12 3M17 12A5 5 0 1 1 12 7M12 12L18 6M16 8V5L20 1V5H24L20 9Z',
+ exam:'M8 4H5V22H19V4H16M9 2H15V6H9ZM8 13L11 16L16 10',
+ notes:'M6 2H15L20 7V22H5V2ZM14 2V8H20M9 12H16M9 16H14',
+ right:'M4 12H20M13 5L20 12L13 19',
+ left:'M20 12H4M11 5L4 12L11 19',
+ next:'M9 5L16 12L9 19',
+ cube:'M12 2L22 7.5V17L12 22L2 17V7.5ZM2 7.5L12 13L22 7.5M12 13V22',
+ search:'M18 10A7.5 7.5 0 1 1 3 10A7.5 7.5 0 1 1 18 10M16 16L22 22',
+ grid:'M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z',
+ det:'M3 3V21M21 3V21M8 8H8.3M16 8H16.3M8 16H8.3M16 16H16.3M8 8L16 16',
+ rows:'M3 5H21M3 12H17M3 19H12M10 3V7M13 10V14M7 17V21',
+ chart:'M4 18L11 5L20 17L4 18ZM4 18L15 12M11 5L15 12',
+ check:'M4 12L10 18L21 6',
+ link:'M10 14L14 10M8 12L6 14A3.5 3.5 0 0 0 11 19L14 16M10 8L13 5A3.5 3.5 0 0 1 18 10L16 12',
+ reset:'M4 5V11H10M4 11A8 8 0 1 1 6 18',
+ close:'M6 6L18 18M6 18L18 6',
+ rotate:'M5 8C-1 10 0 16 12 16C24 16 25 10 19 8M9 13L12 16L9 19M12 10V4',
+ print:'M6 9V3H18V9M6 17H2V9H22V17H18M6 14H18V22H6Z',
+ tip:'M9 21H15M10 18H14C14 14 19 14 19 9A7 7 0 1 0 5 9C5 14 10 14 10 18Z',
+}
+function icon(name,size=19){return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`}
+function mat(rows,marked=[],cut=0){
+ return '<span class="matrix" role="table" aria-label="Macierz">'+rows.map((r,i)=>'<span role="row">'+r.map((v,j)=>`<span role="cell" class="${cut&&j===cut?'split ':''}${marked.some(([y,x])=>y===i&&x===j)?'lit':''}">${typeof v==='number'?String(v).replace('-','−'):v}</span>`).join('')+'</span>').join('')+'</span>'
+}
+function eq(...items){return '<div class="equation">'+items.map(x=>'<span>'+x+'</span>').join('')+'</div>'}
+
+;
+
+// cube.js
+// Interaktywny model 27 komórek w układzie współrzędnych.
+function initCube(c){
+ const g=c.getContext('2d')
+ let a=.65,b=.46,drag
+ const render=()=>{
+  const k=Math.min(3,Math.max(1,c.clientWidth*devicePixelRatio/600))
+  c.width=600*k;c.height=380*k;g.scale(k,k)
+  let sa=Math.sin(a),ca=Math.cos(a),sb=Math.sin(b),cb=Math.cos(b)
+  const proj=([x,y,z])=>[300+57*(x*ca+y*sa),183+57*((x*sa-y*ca)*sb-z*cb)]
+  const path=(p,col,w=1,fill='')=>{
+   g.beginPath();p.forEach(v=>g.lineTo(...v))
+   if(fill){g.closePath();g.fillStyle=fill;g.fill()}
+   if(col){g.lineWidth=w;g.strokeStyle=col;g.stroke()}
+  }
+  g.lineJoin='round'
+  const grad=g.createRadialGradient(300,238,58,300,238,302)
+  grad.addColorStop(0,'#5278a684');grad.addColorStop(1,'#33577900')
+  for(let i=-16;i<=16;i++){
+   path([proj([i/2,-8,-1.5]),proj([i/2,8,-1.5])],grad,.7)
+   path([proj([-8,i/2,-1.5]),proj([8,i/2,-1.5])],grad,.7)
+  }
+  function dot([x,y],r,col){g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=col;g.fill()}
+  for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++)dot(proj([i,j,-1.5]),1.45,grad)
+  const axes=['#ffac80','#71f6d2','#9cb0ff']
+  function axis(j,d){return proj([j===0?d:0,j===1?d:0,j===2?d:0])}
+  axes.forEach((col,j)=>{
+   const end=axis(j,j===2?3.05:4.15),start=axis(j,-4.5)
+   g.setLineDash([5,6]);path([start,axis(j,0)],col+'85',1);g.setLineDash([])
+   path([axis(j,0),end],col,1.55)
+   g.save();g.translate(...end)
+   const theta=Math.atan2(end[1]-183,end[0]-300)
+   g.rotate(theta);path([[2,0],[-10,4],[-8,0],[-10,-4]],null,1,col)
+   g.restore();g.font='italic 600 21px Georgia';g.textAlign='center';g.fillStyle=col;g.fillText('xyz'[j],end[0]+(j===2?16:16*Math.cos(theta)),end[1]+(j===2?6:16*Math.sin(theta)+6))
+  })
+  const depth=[sa*cb,-ca*cb,sb],cells=[]
+  for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++)cells.push([x,y,z])
+  const distance=p=>p.reduce((s,n,i)=>s+n*depth[i],0)
+  cells.sort((p,q)=>distance(p)-distance(q))
+  for(let p of cells){
+   for(let j=0;j<3;j++){
+    const face=[[1,1],[1,-1],[-1,-1],[-1,1]].map(([u,v])=>{
+     const h=p.slice();h[j]+=Math.sign(depth[j])*.464
+     h[(j+1)%3]+=u*.464;h[(j+2)%3]+=v*.464
+     return proj(h)
+    })
+    let hue=193-8*p[2]+10*p[0]+7*p[1]+[4,14,-10][j]
+    let light=[36,38,57][j]+p[2]*5-p[0]*2
+    const paint=g.createLinearGradient(...face[2],...face[0])
+    paint.addColorStop(0,'hsla('+hue+',90%,'+(light-13)+'%,0.85)')
+    paint.addColorStop(.9,'hsla('+hue+',87%,'+(light+2)+'%,0.91)')
+    paint.addColorStop(1,'hsla('+hue+',87%,'+(light+8)+'%,0.92)')
+    path(face,'hsla('+hue+',100%,82%,0.9)',1.15,paint)
+    path([face[3],face[0],face[1]],'#e4ffff68',1.25)
+   }
+  }
+ }
+ c.onpointerdown=e=>{drag=[e.clientX,e.clientY,a,b];c.setPointerCapture(e.pointerId)}
+ c.onlostpointercapture=()=>drag=null
+ function turn(x,y){a=x;b=Math.min(.99,Math.max(.15,y));render()}
+ c.onpointermove=e=>{if(drag)turn(drag[2]+(e.clientX-drag[0])*.009,drag[3]+(e.clientY-drag[1])*.007)}
+ c.onkeydown=e=>{if(e.key.startsWith('Arrow')){e.preventDefault();turn(a+.15*((e.key==='ArrowRight')-(e.key==='ArrowLeft')),b+.1*((e.key==='ArrowUp')-(e.key==='ArrowDown')))}}
+ c.ondblclick=()=>turn(.65,.46)
+ render()
+}
+
+;
+
+// basics.js
+{
+  const A = [[2,-1,3],[0,4,1]], B = [[1,2,0],[3,-2,1]]
+  const C = [[1,2],[-2,1],[0,3]], I = [[1,0],[0,1]]
+  const S = [[1,2],[0,1]], S2 = [[1,4],[0,1]]
+  const row = [[0,0],[0,1],[0,2]], col = [[0,0],[1,0],[2,0]]
+  const diag = [[0,0],[1,1]], off = [[0,1],[1,0]]
+
+  lessons.push({
+    id:'podstawy', name:'Wymiary i indeksy',
+    intro:'Nauczysz się odczytywać rozmiar macierzy i znajdować liczbę na wskazanej pozycji.',
+    rule:'Macierz m × n ma m wierszy i n kolumn. W zapisie aᵢⱼ indeks i wskazuje wiersz, a j kolumnę.',
+    steps:[
+      ['Policz wiersze','Macierz to prostokątna tablica liczb. W macierzy A widać dwa poziome wiersze, a wyróżniony jest pierwszy.',
+        eq('A =',mat(A,row),'2 wiersze')],
+      ['Policz kolumny','W pionie widzimy trzy kolumny. Zapisujemy wymiary w kolejności „wiersze × kolumny”.',
+        eq('A =',mat(A,[[0,1],[1,1]]),'<b>2 × 3</b>')],
+      ['Znajdź element a₂₃','Zacznij od drugiego wiersza. Przesuń się do trzeciej kolumny i odczytaj liczbę na przecięciu.',
+        eq('A =',mat(A,[[1,2]]),'<b>a₂₃ = 1</b>')],
+      ['Sprawdź, czy pozycja istnieje','Po zamianie indeksów dostajemy a₃₂. Tego elementu nie odczytamy, ponieważ A ma tylko dwa wiersze.',
+        eq(mat([['a₁₁','a₁₂','a₁₃'],['a₂₁','a₂₂','a₂₃']]),'=',mat(A))]
+    ],
+    tip:'Numeruj wiersze od góry, a kolumny od lewej. W obu przypadkach zaczynaj od 1.',
+    questions:[
+      ['Jakie wymiary ma ta macierz?'+eq(mat([[5,0],[1,-3],[8,2]])),['2 × 3','3 × 2','3 × 3'],1,'Są trzy poziome wiersze i dwie pionowe kolumny.'],
+      ['Ile wynosi a₁₂?'+eq('A =',mat(A)),['−1','0','4'],0,'W pierwszym wierszu drugą liczbą jest −1. Zero leży na pozycji a₂₁.'],
+      ['Który element istnieje w macierzy 2 × 4?',['a₃₁','a₂₅','a₂₄'],2,'Możesz wybrać wiersz 1 lub 2 oraz kolumnę od 1 do 4.']
+    ]
+  },{
+    id:'rodzaje', name:'Rodzaje macierzy',
+    intro:'Zobacz, jak zmiana kilku liczb wpływa na rodzaj macierzy kwadratowej.',
+    rule:'W macierzy kwadratowej liczba wierszy jest równa liczbie kolumn. Na głównej przekątnej leżą elementy aᵢᵢ.',
+    steps:[
+      ['Zacznij od macierzy zerowej','Wpisz zero w każde z czterech pól. Dodanie takiej macierzy do dowolnej macierzy 2 × 2 pozostawia ją bez zmian.',
+        eq('O =',mat([[0,0],[0,0]]),'A + O = A')],
+      ['Uzupełnij przekątną','Wstaw na głównej przekątnej 2 i 3. Powstaje macierz diagonalna, bo wszystkie elementy poza przekątną są zerami.',
+        eq('D =',mat([[2,0],[0,3]],diag))],
+      ['Zamień obie liczby na jedynki','Tak otrzymasz macierz jednostkową I. Przy mnożeniu pełni rolę jedynki, o ile wymiary pasują.',
+        eq('I₂ =',mat(I,diag))+eq(mat(I),'·',mat(A),'=',mat(A))],
+      ['Dopisz liczbę nad przekątną','Pod główną przekątną nadal są same zera, więc macierz jest górnotrójkątna. W macierzy dolnotrójkątnej zera muszą być nad przekątną.',
+        eq('U =',mat(S,[[1,0]]),'L =',mat([[1,0],[2,1]],[[0,1]]))],
+      ['Odbij wpis po drugiej stronie','W macierzy U dopisz 2 pod przekątną. Otrzymasz macierz symetryczną, w której każda para elementów aᵢⱼ i aⱼᵢ ma tę samą wartość.',
+        eq(mat(S),'→',mat([[1,2],[2,1]],off),'<b>a₁₂ = a₂₁</b>')]
+    ],
+    tip:'Jedna macierz może należeć do kilku rodzajów. Macierz jednostkowa jest też diagonalna, symetryczna i trójkątna obu rodzajów.',
+    questions:[
+      ['Którą własność ma ta macierz?'+eq(mat([[2,0,0],[3,4,0],[1,-2,5]])),['Jest diagonalna','Jest symetryczna','Jest dolnotrójkątna'],2,'Wszystkie liczby nad główną przekątną są zerami.'],
+      ['Jaką liczbą zastąpić x, żeby macierz była symetryczna?'+eq(mat([[1,-3],['x',4]])),['3','−3','4'],1,'Na pozycjach (1, 2) i (2, 1) muszą stać takie same liczby.'],
+      ['A ma wymiary 2 × 3. Który iloczyn jest równy A?',['A · I₃','A · I₂','I₃ · A'],0,'Mnożąc z prawej strony, dobierasz rozmiar macierzy jednostkowej do liczby kolumn A. Z lewej pasowałaby I₂.']
+    ]
+  },{
+    id:'dzialania', name:'Dodawanie, odejmowanie i skalar',
+    intro:'Na jednej parze macierzy policzysz sumę, różnicę i wyrażenie 2A − B.',
+    rule:'Dodawanie i odejmowanie wymagają identycznych wymiarów. Skalar to liczba, przez którą mnożysz każdy element macierzy.',
+    steps:[
+      ['Sprawdź rozmiary','Obie macierze mają po dwa wiersze i trzy kolumny. Każda liczba z A ma więc parę na tej samej pozycji w B.',
+        eq('A =',mat(A,[[1,1]]),'B =',mat(B,[[1,1]]))],
+      ['Dodaj odpowiadające sobie liczby','Na pozycji (2, 2) otrzymasz 4 + (−2) = 2. Tak samo dodaj pozostałe pary.',
+        eq('A + B =',mat([['2+1','−1+2','3+0'],['0+3','4+(−2)','1+1']],[[1,1]]),'=',mat([[3,1,3],[3,2,2]],[[1,1]]))],
+      ['Odejmij B od A','Tym razem oblicz 4 − (−2) = 6. Odejmowanie liczby ujemnej daje taki sam efekt jak dodanie jej wartości bezwzględnej.',
+        eq(mat(A,[[1,1]]),'−',mat(B,[[1,1]]),'=',mat([[1,-3,3],[-3,6,0]],[[1,1]]))],
+      ['Pomnóż A przez 2','Podwój każdą z sześciu liczb. Liczba −1 przechodzi w −2, a zero pozostaje zerem.',
+        eq('2 ·',mat(A,[[0,1]]),'=',mat([[4,-2,6],[0,8,2]],[[0,1]]))],
+      ['Dokończ wyrażenie 2A − B','Od podwojonej macierzy odejmij B. Na wyróżnionej pozycji dostajesz 8 − (−2) = 10.',
+        eq(mat([[4,-2,6],[0,8,2]],[[1,1]]),'−',mat(B,[[1,1]]),'=',mat([[3,-4,6],[-3,10,1]],[[1,1]]))]
+    ],
+    tip:'W wyrażeniu 2A − B podwajasz tylko A. Gdy widzisz 2(A − B), podwajasz całą różnicę.',
+    questions:[
+      ['Którą macierz można dodać do macierzy 2 × 3?',['3 × 2','2 × 2','2 × 3'],2,'Każdy element musi mieć parę w tym samym wierszu i tej samej kolumnie.'],
+      ['Jeśli a₁₂ = −1 i b₁₂ = 2, ile wynosi element (1, 2) w A − B?',['−3','1','3'],0,'Zachowaj kolejność macierzy. Otrzymasz −1 − 2 = −3.'],
+      ['Jeśli a₂₁ = −3 i b₂₁ = 4, ile wynosi element (2, 1) w 2A − B?',['−14','−10','2'],1,'Najpierw pomnóż 2 · (−3) = −6. Potem odejmij 4 i otrzymasz −10.']
+    ]
+  },{
+    id:'transpozycja', name:'Transpozycja',
+    intro:'Zamienisz wiersze w kolumny i sprawdzisz, dokąd trafi każda liczba.',
+    rule:'Po transpozycji macierz m × n ma rozmiar n × m. Element z pozycji (i, j) przechodzi na pozycję (j, i).',
+    steps:[
+      ['Zaplanuj miejsce na wynik','Macierz A ma dwa wiersze i trzy kolumny. Przygotuj trzy wiersze i dwie kolumny dla Aᵀ.',
+        eq('A =',mat(A),'Aᵀ =',mat([['·','·'],['·','·'],['·','·']]))],
+      ['Przepisz pierwszy wiersz','Czytaj od lewej do prawej. Liczby 2, −1 i 3 zapisz od góry do dołu w pierwszej kolumnie.',
+        eq(mat(A,row),'→',mat([[2,'·'],[-1,'·'],[3,'·']],col))],
+      ['Przepisz drugi wiersz','Z liczb 0, 4 i 1 powstaje druga kolumna. Ostatni element a₂₃ = 1 znajdziesz teraz na pozycji (3, 2).',
+        eq(mat(A,[[1,0],[1,1],[1,2]]),'→',mat([[2,0],[-1,4],[3,1]],[[0,1],[1,1],[2,1]]))],
+      ['Wykonaj transpozycję ponownie','Zamiana indeksów po raz drugi przywraca wyjściową kolejność. Odzyskujesz tę samą macierz A.',
+        eq('(Aᵀ)ᵀ =',mat(A),'= A')]
+    ],
+    tip:'Przy transpozycji iloczynu odwróć kolejność czynników. Dla zgodnych wymiarów zachodzi (AB)ᵀ = BᵀAᵀ.',
+    questions:[
+      ['A ma wymiary 4 × 1. Jaki rozmiar ma Aᵀ?',['4 × 4','1 × 4','4 × 1'],1,'Jedna kolumna z czterema elementami staje się jednym wierszem z czterema elementami.'],
+      ['Która liczba trafi na pozycję (2, 1) w Aᵀ?'+eq('A =',mat(A)),['0','4','−1'],2,'W macierzy A szukamy pozycji (1, 2). Znajduje się tam −1.'],
+      ['Który wzór jest prawdziwy dla każdego wykonalnego iloczynu AB?',['(AB)ᵀ = BᵀAᵀ','(AB)ᵀ = AᵀBᵀ','(AB)ᵀ = AB'],0,'Najpierw odwróć kolejność czynników, potem transponuj każdy z nich.']
+    ]
+  },{
+    id:'mnozenie', name:'Mnożenie macierzy',
+    intro:'Policzysz iloczyn dwóch prostokątnych macierzy i sprawdzisz, co zmienia kolejność czynników.',
+    rule:'W iloczynie (m × n) · (n × p) wynik ma rozmiar m × p. Każdy element to suma iloczynów z wiersza pierwszej macierzy i kolumny drugiej.',
+    steps:[
+      ['Porównaj wewnętrzne wymiary','A ma trzy kolumny, a B trzy wiersze. W wyniku AB zostają dwa wiersze z A i dwie kolumny z B.',
+        eq('A =',mat(A),'B =',mat(C))+eq('(2 × <b>3</b>) · (<b>3</b> × 2) → 2 × 2')],
+      ['Wiersz 1 razy kolumna 1','Pomnóż liczby parami i dodaj trzy wyniki. To pierwsza liczba w pierwszym wierszu iloczynu.',
+        eq(mat(A,row),'·',mat(C,col),'=',mat([[4,'?'],['?','?']],[[0,0]]))+eq('2 · 1 + (−1) · (−2) + 3 · 0 = <b>4</b>')],
+      ['Wiersz 1 razy kolumna 2','Zostań w pierwszym wierszu A. Przejdź do drugiej kolumny B, żeby uzupełnić prawy górny róg.',
+        eq(mat(A,row),'·',mat(C,[[0,1],[1,1],[2,1]]),'=',mat([[4,12],['?','?']],[[0,1]]))+eq('2 · 2 + (−1) · 1 + 3 · 3 = <b>12</b>')],
+      ['Oblicz drugi wiersz','Drugi wiersz A pomnóż kolejno przez obie kolumny B. Każda suma daje jedną liczbę.',
+        eq('0 · 1 + 4 · (−2) + 1 · 0 = <b>−8</b>')+eq('0 · 2 + 4 · 1 + 1 · 3 = <b>7</b>')+eq('AB =',mat([[4,12],[-8,7]],[[1,0],[1,1]]))],
+      ['Odwróć kolejność','W iloczynie BA rozmiary zmieniają się na (3 × 2) · (2 × 3). Już wymiary wyniku pokazują, że w tym przykładzie AB ≠ BA.',
+        eq('AB =',mat([[4,12],[-8,7]]),'BA =',mat([[2,7,5],[-4,6,-5],[0,12,3]]))]
+    ],
+    tip:'Przy mnożeniu liczą się wewnętrzne wymiary. Dla A o rozmiarze 2 × 3 i B o rozmiarze 3 × 4 iloczyn AB istnieje, a BA już nie.',
+    questions:[
+      ['Jakie wymiary ma wynik (3 × 2) · (2 × 5)?',['2 × 2','5 × 3','3 × 5'],2,'Wewnętrzne dwójki się zgadzają. Na zewnątrz zostają 3 wiersze i 5 kolumn.'],
+      ['Ile wynosi iloczyn tego wiersza i tej kolumny?'+eq(mat([[3,-2,1]]),'·',mat([[2],[4],[5]])),['3','19','−2'],0,'Dodaj trzy iloczyny. 3 · 2 + (−2) · 4 + 1 · 5 = 6 − 8 + 5 = 3.'],
+      ['Które liczby mnożymy, aby znaleźć element (2, 1) iloczynu AB?',['Kolumnę 2 z A i wiersz 1 z B','Wiersz 2 z A i kolumnę 1 z B','Wiersz 1 z A i kolumnę 2 z B'],1,'Pierwszy indeks wskazuje wiersz A. Drugi wskazuje kolumnę B.']
+    ]
+  },{
+    id:'potegi', name:'Potęgi macierzy',
+    intro:'Zobaczysz, dlaczego w kolejnych potęgach tej macierzy jedna liczba rośnie o 2.',
+    rule:'Dla macierzy kwadratowej A mamy A⁰ = I, A¹ = A oraz Aⁿ⁺¹ = Aⁿ · A dla całkowitych n ≥ 0.',
+    steps:[
+      ['Zacznij od potęg 0 i 1','Macierz A ma rozmiar 2 × 2, więc do potęgi zerowej otrzymasz I₂. Pierwszą potęgą jest sama macierz A.',
+        eq('A⁰ =',mat(I),'A¹ =',mat(S))],
+      ['Policz kwadrat','Pomnóż A przez A metodą wiersz razy kolumna. W prawym górnym rogu otrzymasz 1 · 2 + 2 · 1 = 4.',
+        eq(mat(S,[[0,0],[0,1]]),'·',mat(S,[[0,1],[1,1]]),'=',mat(S2,[[0,1]]))],
+      ['Policz sześcian','Pomnóż wynik przez A jeszcze raz. Teraz prawy górny element wynosi 1 · 2 + 4 · 1 = 6.',
+        eq(mat(S2),'·',mat(S),'=',mat([[1,6],[0,1]],[[0,1]]))],
+      ['Uzasadnij wzór','Jeśli w prawym górnym rogu wpiszesz k, kolejne mnożenie da tam 1 · 2 + k · 1 = k + 2. Zaczynając od zera w I₂, po n mnożeniach dostaniesz 2n.',
+        eq(mat([[1,'k'],[0,1]]),'·',mat(S),'=',mat([[1,'k+2'],[0,1]]))+eq('Aⁿ =',mat([[1,'2n'],[0,1]],[[0,1]]))]
+    ],
+    tip:'Kwadrat macierzy liczysz przez mnożenie macierzowe. Podnoszenie każdej liczby osobno do kwadratu może dać inny wynik.',
+    questions:[
+      ['Czym jest A⁰ dla macierzy kwadratowej 3 × 3?',['Macierzą jednostkową I₃','Macierzą zerową','Macierzą A'],0,'Potęga zerowa to element neutralny mnożenia. Dla tego rozmiaru jest nim I₃.'],
+      ['Jaki element znajdzie się na pozycji (1, 2) w A⁵ dla tej macierzy?'+eq('A =',mat(S)),['32','10','8'],1,'W tym przykładzie każdy kolejny czynnik zwiększa element o 2. Pięć czynników daje 2 · 5 = 10.'],
+      ['Jaki jest element (1, 1) w B²?'+eq('B =',mat([[2,3],[1,0]])),['4','13','7'],2,'Pomnóż pierwszy wiersz przez pierwszą kolumnę. 2 · 2 + 3 · 1 = 7.']
+    ]
+  })
+}
+
+;
+
+// detlessons.js
+// Jedna macierz 3×3 w kilku metodach pozwala porównać wyniki rachunków.
+;(() => {
+  const B = [[2,-1],[1,3]]
+  const A = [[2,0,1],[1,1,2],[0,1,1]]
+  const I2 = [[1,0],[0,1]]
+  const I3 = [[1,0,0],[0,1,0],[0,0,1]]
+  const signs = [['+','−','+'],['−','+','−'],['+','−','+']]
+  const extended = A.map(r => r.concat(r.slice(0,2)))
+  const diagonal = [[0,0],[1,1],[2,2]]
+  const minors = [[-1,1,1],[-1,2,2],[-1,3,2]]
+  const cofactors = [[-1,-1,1],[1,2,-2],[-1,-3,2]]
+  const adjugate = [[-1,1,-1],[-1,2,-3],[1,-2,2]]
+  const inverse = [[1,-1,1],[1,-2,3],[-1,2,-2]]
+  const flipped = [[3,1],[-1,2]]
+  const traces = (down) => [0,1,2].map(j => {
+    const cells = [0,1,2].map(i => [down ? i : 2-i, j+i])
+    const values = cells.map(([r,c]) => extended[r][c])
+    return eq(mat(extended,cells), (down ? '↘ ' : '↗ ') + values.join(' · ') + ' = ' + values.reduce((x,y) => x*y))
+  }).join('')
+
+  lessons.push({
+    id:'det2', name:'Wyznacznik 2×2',
+    intro:'Wyznacznik to liczba przypisana macierzy kwadratowej, którą dla rozmiaru 2×2 wyliczysz w trzech działaniach.',
+    rule:'det A = ad − bc',
+    steps:[
+      ['Nazwij cztery pola','W pierwszym wierszu masz a i b, w drugim c i d. W tym przykładzie b jest ujemne.',
+        eq('A =',mat([['a','b'],['c','d']]),'=',mat(B))],
+      ['Pomnóż po głównej przekątnej','Zacznij w lewym górnym rogu i przejdź w prawo w dół.',
+        eq(mat(B,[[0,0],[1,1]]),'↘','a · d = 2 · 3 = 6')],
+      ['Pomnóż po drugiej przekątnej','Pomnóż liczbę z prawego górnego rogu przez tę z lewego dolnego. Zachowaj znak wyniku.',
+        eq(mat(B,[[0,1],[1,0]]),'↙','b · c = (−1) · 1 = −1')],
+      ['Odejmij drugi iloczyn','Odejmujesz liczbę ujemną, więc do sześciu dodajesz jeden. Niezerowy wynik oznacza, że ta macierz ma odwrotność.',
+        eq('det A =','6 − (−1)','=','<b>7</b>')]
+    ],
+    tip:'Wstaw drugi iloczyn w nawias. Zapis 6 − (−1) ułatwia zauważenie dwóch minusów.',
+    questions:[
+      ['Ile wynosi wyznacznik tej macierzy?'+eq(mat([[4,2],[3,1]])),['2','−2','10'],1,'4 · 1 − 2 · 3 = 4 − 6 = −2.'],
+      ['Oblicz det A dla poniższej macierzy.'+eq(mat([[1,-3],[2,4]])),['10','−2','2'],0,'1 · 4 − (−3) · 2 = 4 − (−6) = 10.'],
+      ['Drugi wiersz jest podwojeniem pierwszego. Ile wynosi det A?'+eq(mat([[3,5],[6,10]])),['30','60','0'],2,'3 · 10 − 5 · 6 = 30 − 30 = 0. Proporcjonalne wiersze dają zerowy wyznacznik.']
+    ]
+  },{
+    id:'sarrus', name:'Reguła Sarrusa',
+    intro:'Dla macierzy 3×3 możesz obliczyć wyznacznik, śledząc sześć przekątnych.',
+    rule:'det A = suma iloczynów ↘ − suma iloczynów ↗',
+    steps:[
+      ['Dopisz dwie kolumny','Przepisz pierwszą i drugą kolumnę z prawej strony. Dodatkowe kolumny służą tylko do śledzenia przekątnych.',
+        eq('A =',mat(A),'→',mat(extended,[[0,3],[1,3],[2,3],[0,4],[1,4],[2,4]]))],
+      ['Policz iloczyny w dół ↘','Zaczynaj kolejno od trzech pierwszych pól górnego wiersza. Dodaj trzy iloczyny.',
+        traces(true)+eq('Suma ↘ = 2 + 0 + 1 = <b>3</b>')],
+      ['Policz iloczyny w górę ↗','Teraz startuj od dolnego wiersza i przesuwaj się w prawo w górę. Ponownie dodaj trzy iloczyny.',
+        traces(false)+eq('Suma ↗ = 0 + 4 + 0 = <b>4</b>')],
+      ['Odejmij sumy','Od sumy z przekątnych biegnących w dół odejmij całą sumę z przekątnych biegnących w górę.',
+        eq('det',mat(A),'= 3 − 4 = <b>−1</b>')]
+    ],
+    tip:'Reguła Sarrusa działa tylko dla 3×3. Przy większych macierzach użyj rozwinięcia Laplace’a albo operacji na wierszach.',
+    questions:[
+      ['Które kolumny dopisujesz z prawej strony w pokazanej wersji reguły Sarrusa?',['Drugą i trzecią','Trzecią i pierwszą','Pierwszą i drugą'],2,'Powtórzenie pierwszych dwóch kolumn pozwala dokończyć każdą przekątną.'],
+      ['Suma ↘ wynosi 5, a suma ↗ wynosi −2. Ile wynosi wyznacznik?',['7','3','−7'],0,'5 − (−2) = 7. Od pierwszej sumy odejmujesz całą drugą sumę.'],
+      ['Oblicz wyznacznik. Zacznij od przekątnych bez zer.'+eq(mat([[1,0,2],[3,1,0],[0,1,1]])),['1','7','−5'],1,'W dół dostajesz 1 · 1 · 1 + 0 + 2 · 3 · 1 = 7. W górę wszystkie trzy iloczyny są zerowe.']
+    ]
+  },{
+    id:'wlasnosci', name:'Własności wyznacznika',
+    intro:'Sprowadź macierz do postaci trójkątnej i śledź, jak każda operacja wpływa na wyznacznik.',
+    rule:'Dla macierzy trójkątnej det T = t₁₁ · t₂₂ · … · tₙₙ',
+    steps:[
+      ['Zamiana wierszy zmienia znak','Zamień wiersze W₁ i W₂, żeby w lewym górnym rogu mieć jedynkę. Otrzymana macierz ma wyznacznik równy −det A.',
+        eq('A =',mat(A),'→',mat([[1,1,2],[2,0,1],[0,1,1]],[[0,0]]))],
+      ['Dodanie wielokrotności zachowuje wyznacznik','Od drugiego wiersza odejmij podwojony pierwszy wiersz. Zmieniają się liczby w wierszu, wyznacznik wciąż wynosi −det A.',
+        eq('W₂ ← W₂ − 2W₁',mat([[1,1,2],[0,-2,-3],[0,1,1]],[[1,0],[1,1],[1,2]]))],
+      ['Mnożenie wiersza skaluje wyznacznik','Pomnóż trzeci wiersz przez 2, żeby w drugiej kolumnie uzyskać 2 i −2. Wyznacznik też mnożysz przez 2, więc teraz wynosi −2 · det A.',
+        eq('W₃ ← 2W₃',mat([[1,1,2],[0,-2,-3],[0,2,2]],[[2,0],[2,1],[2,2]]))],
+      ['Odczytaj iloczyn na przekątnej','Dodaj drugi wiersz do trzeciego, eliminując ostatnią liczbę pod główną przekątną. Wyznacznik pozostaje równy −2 · det A.',
+        eq('W₃ ← W₃ + W₂','T =',mat([[1,1,2],[0,-2,-3],[0,0,-1]],diagonal))+eq('det T = 1 · (−2) · (−1) = 2')],
+      ['Uwzględnij wykonane operacje','Zamiana zmieniła znak, a podwojenie wiersza podwoiło wyznacznik. Podziel wynik przez −2, aby wrócić do wyznacznika A.',
+        eq('−2 · det A = 2','⇒','<b>det A = −1</b>')],
+      ['Sprawdź, co da pomnożenie całej macierzy','Dla macierzy kwadratowych tego samego stopnia det(AB) = det A · det B. Jeśli B = 2A, każdy z trzech wierszy dostaje czynnik 2.',
+        eq('det B = 2³ · det A = −8')+eq('det(AB) = (−1) · (−8) = <b>8</b>')]
+    ],
+    tip:'Dla macierzy n×n zachodzi det(kA) = kⁿ · det A. Mnożenie tylko jednego wiersza przez k daje pojedynczy czynnik k. Operacje na kolumnach mają taki sam wpływ jak te na wierszach, bo det Aᵀ = det A.',
+    questions:[
+      ['Macierz A ma det A = 6. Zamieniasz dwa wiersze, a potem do jednego dodajesz trzykrotność drugiego. Jaki jest nowy wyznacznik?',['18','6','−6'],2,'Zamiana zmienia znak, dodanie wielokrotności innego wiersza nie zmienia wyznacznika.'],
+      ['Macierz A ma rozmiar 3×3 i det A = 2. Ile wynosi det(3A)?',['6','54','18'],1,'Skalujesz trzy wiersze, więc det(3A) = 3³ · 2 = 54.'],
+      ['Dwie macierze 2×2 mają det A = −3 i det B = 4. Ile wynosi det(AB)?',['−12','1','12'],0,'Wyznacznik iloczynu jest iloczynem wyznaczników. (−3) · 4 = −12.']
+    ]
+  },{
+    id:'laplace', name:'Rozwinięcie Laplace’a',
+    intro:'Rozbij wyznacznik na mniejsze wyznaczniki, wybierając dowolny wiersz lub kolumnę.',
+    rule:'Dla pierwszego wiersza 3×3 mamy det A = a₁₁M₁₁ − a₁₂M₁₂ + a₁₃M₁₃',
+    steps:[
+      ['Wybierz wiersz z zerem','W pierwszym wierszu A środkowy element jest zerem. Odpada jeden z trzech składników.',
+        eq('A =',mat(A,[[0,0],[0,1],[0,2]]))],
+      ['Ustal znaki dopełnień','Minor Mᵢⱼ to wyznacznik po skreśleniu wiersza i oraz kolumny j. Dopełnienie algebraiczne Cᵢⱼ to ten minor pomnożony przez znak z szachownicy.',
+        eq('Znaki',mat(signs,[[0,0],[0,1],[0,2]]))+eq('Cᵢⱼ = (−1)ⁱ⁺ʲ · Mᵢⱼ')],
+      ['Policz minor dla liczby 2','Skreśl pierwszy wiersz i pierwszą kolumnę. Podświetlone liczby tworzą mniejszą macierz, której wyznacznik wynosi −1.',
+        eq(mat(A,[[1,1],[1,2],[2,1],[2,2]]),'→','M₁₁ = det',mat([[1,2],[1,1]]))+eq('M₁₁ = 1 · 1 − 2 · 1 = −1')],
+      ['Policz minor dla liczby 1','Pomiń zerowy składnik i przejdź do trzeciej kolumny. Skreśl pierwszy wiersz i trzecią kolumnę.',
+        eq(mat(A,[[1,0],[1,1],[2,0],[2,1]]),'→','M₁₃ = det',mat([[1,1],[0,1]]))+eq('M₁₃ = 1 · 1 − 1 · 0 = 1')],
+      ['Pomnóż i dodaj','Każdy element wybranego wiersza mnożysz przez jego dopełnienie. Oba wykorzystane pola mają na szachownicy znak dodatni.',
+        eq('det A = 2 · (−1) − 0 + 1 · 1')+eq('det A = <b>−1</b>')]
+    ],
+    tip:'Znak zależy od położenia w macierzy. Gdy zaczynasz od drugiego wiersza, kolejność znaków to −, +, −.',
+    questions:[
+      ['Jaki znak stoi przy minorze M₂₃ w dopełnieniu C₂₃?',['Plus','Minus','Zależy od elementu'],1,'2 + 3 = 5, więc (−1)⁵ = −1.'],
+      ['Ile wynosi minor M₁₂?'+eq(mat(A)),['1','−1','0'],0,'Po skreśleniu pierwszego wiersza i drugiej kolumny zostaje wyznacznik 1 · 1 − 2 · 0 = 1. Dopiero dopełnienie C₁₂ ma wartość −1.'],
+      ['Drugi wiersz macierzy to [0, 0, 4], a M₂₃ = 3. Ile wynosi wyznacznik?',['12','0','−12'],2,'W drugim wierszu obowiązują znaki −, +, −. Jedyny niezerowy składnik ma wartość −4 · 3 = −12.']
+    ]
+  },{
+    id:'odwrotna', name:'Macierz odwrotna 2×2',
+    intro:'Macierz odwrotna cofa działanie macierzy A. Ich iloczyn w obu kolejnościach daje macierz jednostkową.',
+    rule:'A · A⁻¹ = A⁻¹ · A = I',
+    steps:[
+      ['Sprawdź, czy odwrotność istnieje','Macierz kwadratowa ma odwrotność dokładnie wtedy, gdy jej wyznacznik jest różny od zera. Tutaj możesz dzielić przez 7.',
+        eq('A =',mat(B),'det A = 2 · 3 − (−1) · 1 = 7')],
+      ['Zamień liczby na głównej przekątnej','W macierzy 2×2 zamień miejscami a i d. Pozostałe pola zostaw na chwilę bez zmian.',
+        eq(mat(B,[[0,0],[1,1]]),'→',mat([[3,-1],[1,2]],[[0,0],[1,1]]))],
+      ['Zmień znaki poza przekątną','Zamiast b i c wpisz −b i −c. W prawym górnym rogu minus przed −1 daje 1.',
+        eq(mat([[3,-1],[1,2]],[[0,1],[1,0]]),'→',mat(flipped,[[0,1],[1,0]]))],
+      ['Podziel przez wyznacznik','Podziel wszystkie cztery liczby przez wyznacznik pierwotnej macierzy. Możesz zostawić wspólny ułamek przed nawiasem.',
+        eq('A⁻¹ =','1/7 ·',mat(flipped),'=',mat([['3/7','1/7'],['−1/7','2/7']]))],
+      ['Sprawdź iloczyn','Pomnóż wiersze A przez kolumny otrzymanej macierzy. Na głównej przekątnej powinny wyjść jedynki, a poza nią zera.',
+        eq('A · A⁻¹ =','1/7 ·',mat(B), '·',mat(flipped))+eq('= 1/7 ·',mat([[7,0],[0,7]]),'=',mat(I2))]
+    ],
+    tip:'Skrót z zamianą dwóch liczb i zmianą dwóch znaków działa dla 2×2. Przy 3×3 możesz użyć macierzy dołączonej lub eliminacji Gaussa–Jordana.',
+    questions:[
+      ['Czy ta macierz ma odwrotność?'+eq(mat([[1,3],[2,6]])),['Tak, bo 6 ≠ 0','Nie, bo det A = 0','Tak, bo jest kwadratowa'],1,'1 · 6 − 3 · 2 = 0. Dla zerowego wyznacznika odwrotność nie istnieje.'],
+      ['Ile wynosi element w pierwszym wierszu i drugiej kolumnie A⁻¹?'+eq('A =',mat([[2,1],[0,2]])),['−1/4','1/4','−1/2'],0,'Wyznacznik wynosi 4. Na pozycji (1, 2) wpisujesz −1 i dzielisz przez 4.'],
+      ['Macierz A jest odwracalna. Co otrzymasz po pomnożeniu A⁻¹ przez A?',['Macierz zerową','Macierz A²','Macierz jednostkową'],2,'A⁻¹ · A = I, a także A · A⁻¹ = I.']
+    ]
+  },{
+    id:'dolaczona', name:'Macierz dołączona i A⁻¹',
+    intro:'Zbuduj macierz odwrotną z dziewięciu minorów i sprawdź wynik przez mnożenie.',
+    rule:'A⁻¹ = (1 / det A) · adj A, gdy det A ≠ 0',
+    steps:[
+      ['Policz wyznacznik','Rozwiń wyznacznik według pierwszego wiersza. Wynik wynosi −1, więc macierz jest odwracalna.',
+        eq('A =',mat(A),'det A = 2 · (−1) + 1 · 1 = −1')],
+      ['Oblicz każdy minor','Dla przykładu skreśl trzeci wiersz i drugą kolumnę. Zostały cztery podświetlone liczby.',
+        eq(mat(A,[[0,0],[0,2],[1,0],[1,2]]),'→','M₃₂ = det',mat([[2,1],[1,2]]))+eq('M₃₂ = 2 · 2 − 1 · 1 = 3')],
+      ['Nałóż szachownicę znaków','Zapisz każdy minor na pozycji skreślonego elementu. Zmień znak na polach oznaczonych minusem, aby otrzymać macierz dopełnień C.',
+        eq('M =',mat(minors,[[2,1]]),'Znaki',mat(signs,[[2,1]]))+eq('C =',mat(cofactors,[[2,1]]),'C₃₂ = −3')],
+      ['Transponuj macierz dopełnień','Zamień wiersze C na kolumny. Powstaje macierz dołączona, a element −3 trafia z pozycji (3, 2) na (2, 3).',
+        eq('C =',mat(cofactors,[[2,1]]),'→','adj A = Cᵀ =',mat(adjugate,[[1,2]]))],
+      ['Podziel przez wyznacznik','Dzielenie przez −1 zmienia znak każdej liczby macierzy dołączonej.',
+        eq('A⁻¹ = −1 ·',mat(adjugate),'=',mat(inverse))],
+      ['Zweryfikuj wynik','Pomnóż A przez A⁻¹. Na przykład w pierwszym wierszu i drugiej kolumnie iloczynu dostajesz 2 · (−1) + 0 · (−2) + 1 · 2 = 0.',
+        eq(mat(A,[[0,0],[0,1],[0,2]]),'·',mat(inverse,[[0,1],[1,1],[2,1]]),'=',mat(I3,[[0,1]]))]
+    ],
+    tip:'Macierz dopełnień C trzeba transponować przed dzieleniem przez wyznacznik. Wybierz do sprawdzenia macierz niesymetryczną, żeby pominięcie tego kroku było widoczne.',
+    questions:[
+      ['Jak powstaje macierz dołączona z macierzy dopełnień C?',['Przez transpozycję C','Przez zmianę wszystkich znaków','Przez podniesienie C do kwadratu'],0,'Macierz dołączona to adj A = Cᵀ.'],
+      ['Jeśli C₃₂ = −3 i det A = −1, ile wynosi element (2, 3) macierzy odwrotnej?',['−3','−1/3','3'],2,'Po transpozycji −3 jest na pozycji (2, 3). Teraz (−3) / (−1) = 3.'],
+      ['Dla macierzy 3×3 zachodzi det A = 4. Ile wynosi element (1, 1) iloczynu A · adj A?',['1','4','1/4'],1,'Z definicji odwrotności A · adj A = det A · I. Każdy element głównej przekątnej wynosi 4.']
+    ]
+  })
+})()
+
+;
+
+// systems.js
+lessons.push(
+  {
+    id: 'eliminacja',
+    name: 'Eliminacja Gaussa',
+    intro: 'Rozwiąż układ z animacji 3D na kartce, zerując po jednym współczynniku.',
+    rule: 'Możesz zamienić wiersze, pomnożyć wiersz przez liczbę różną od zera lub dodać do niego wielokrotność innego wiersza.',
+    steps: [
+      ['Zapisz układ w macierzy', 'Kolumny po lewej zawierają współczynniki przy x, y i z w tej kolejności. Za kreską zapisz prawe strony równań.',
+        eq('x + y + z = 6') + eq('2x + 3y + z = 11') + eq('x − y + 2z = 5') +
+        eq(mat([[1,1,1,6],[2,3,1,11],[1,-1,2,5]], [[0,3],[1,3],[2,3]], 3))],
+      ['Usuń x z drugiego wiersza', 'W₂ oznacza drugi wiersz, a strzałka pokazuje, czym go zastąpić. Odejmij dwa razy pierwszy wiersz, również za kreską.',
+        eq('W₂ ← W₂ − 2W₁') + eq(mat([[1,1,1,6],[0,1,-1,-1],[1,-1,2,5]], [[1,0],[1,1],[1,2],[1,3]], 3)) + eq('11 − 2 · 6 = −1')],
+      ['Usuń x z trzeciego wiersza', 'W pierwszym i trzecim równaniu przy x stoi jedynka. Wystarczy odjąć pierwszy wiersz od trzeciego.',
+        eq('W₃ ← W₃ − W₁') + eq(mat([[1,1,1,6],[0,1,-1,-1],[0,-2,1,-1]], [[2,0],[2,1],[2,2],[2,3]], 3)) + eq('−2y + z = −1')],
+      ['Zostaw samo z w ostatnim równaniu', 'Do trzeciego wiersza dodaj dwa razy drugi wiersz. Wyzerujesz współczynnik przy y, bo −2 + 2 · 1 = 0.',
+        eq('W₃ ← W₃ + 2W₂') + eq(mat([[1,1,1,6],[0,1,-1,-1],[0,0,-1,-3]], [[2,2],[2,3]], 3)) + eq('−z = −3', '⇒', '<b>z = 3</b>')],
+      ['Podstawiaj od dołu', 'W drugim równaniu wstaw z = 3. W pierwszym równaniu znasz już dwie liczby, więc wyliczysz ostatnią.',
+        eq('y − 3 = −1', '⇒', '<b>y = 2</b>') + eq('x + 2 + 3 = 6', '⇒', '<b>x = 1</b>') + eq('(x, y, z) = (1, 2, 3)')],
+      ['Sprawdź wszystkie trzy równania', 'Wstaw wynik do układu sprzed eliminacji. Każda lewa strona daje oczekiwaną liczbę, więc punkt (1, 2, 3) leży na wszystkich trzech płaszczyznach.',
+        eq('1 + 2 + 3 = 6') + eq('2 · 1 + 3 · 2 + 3 = 11') + eq('1 − 2 + 2 · 3 = 5')]
+    ],
+    tip: 'Gdy w miejscu dzielnika stoi zero, zamień wiersz z niższym, który ma w tej kolumnie liczbę różną od zera. Jeśli takiego wiersza nie ma, przejdź do następnej kolumny.',
+    questions: [
+      ['W pierwszej kolumnie stoją kolejno 2 i 6. Jak wyzerujesz drugą liczbę?', ['W₂ ← W₂ − 2W₁','W₂ ← W₂ − 3W₁','W₂ ← W₂ + 3W₁'], 1, 'Odejmujesz trzy razy pierwszy wiersz, bo 6 − 3 · 2 = 0.'],
+      ['Za kreską stoją kolejno 4 i 7. Ile zostanie w drugim wierszu po W₂ ← W₂ − 2W₁?', ['−1','3','1'], 0, 'Wykonaj tę samą operację na prawej stronie. Otrzymasz 7 − 2 · 4 = −1.'],
+      ['Ostatnie równania to y + 2z = 9 i −2z = −6. Ile wynosi y?', ['15','6','3'], 2, 'Najpierw z = 3, potem y = 9 − 2 · 3 = 3.']
+    ]
+  },
+  {
+    id: 'rzad',
+    name: 'Rząd macierzy',
+    intro: 'Sprawdź, ile niezależnych wierszy kryje się w prostokątnej macierzy.',
+    rule: 'W postaci schodkowej rząd macierzy to liczba niezerowych wierszy. Każdy z nich ma jeden element wiodący, czyli pivot.',
+    steps: [
+      ['Znajdź pierwszy pivot', 'W pierwszym wierszu zaznacz pierwszą niezerową liczbę od lewej. Użyj jej, żeby otrzymać zera poniżej.',
+        eq('A =', mat([[1,2,0,1],[2,4,0,2],[1,2,1,3]], [[0,0]]))],
+      ['Odejmij wielokrotności W₁', 'Drugi wiersz to dokładnie dwa razy pierwszy, więc po odjęciu zostaną same zera. W trzecim wierszu znikną dwie pierwsze liczby.',
+        eq('W₂ ← W₂ − 2W₁') + eq('W₃ ← W₃ − W₁') + eq(mat([[1,2,0,1],[0,0,0,0],[0,0,1,2]], [[1,0],[1,1],[1,2],[1,3]]))],
+      ['Ustaw schodki', 'Przenieś zerowy wiersz na dół. Drugi pivot wypada w trzeciej kolumnie, na prawo od pierwszego.',
+        eq('W₂ ↔ W₃') + eq(mat([[1,2,0,1],[0,0,1,2],[0,0,0,0]], [[0,0],[1,2]]))],
+      ['Policz niezerowe wiersze', 'Masz dwa pivoty, więc dwa niezależne wiersze i tyle samo niezależnych kolumn. Zawsze obowiązuje ograniczenie przez mniejszy z wymiarów macierzy.',
+        eq('<b>r(A) = 2</b>') + eq('r(A) ≤ min(3, 4) = 3')]
+    ],
+    tip: 'Przed eliminacją wszystkie trzy wiersze były niezerowe. Liczenie niezerowych wierszy daje rząd dopiero po ustawieniu schodków.',
+    questions: [
+      ['Jaki największy rząd może mieć macierz 4 × 3?', ['3','4','12'], 0, 'Każdy pivot potrzebuje osobnej kolumny i osobnego wiersza. Kolumny są tylko trzy.'],
+      ['Jaki jest rząd tej macierzy?' + eq(mat([[2,1,4],[4,2,8]])), ['0','2','1'], 2, 'Drugi wiersz jest podwojonym pierwszym. Po odjęciu pozostanie jeden niezerowy wiersz.'],
+      ['W których kolumnach są pivoty?' + eq(mat([[0,1,4,2],[0,0,0,3],[0,0,0,0]])), ['1 i 2','2 i 4','2 i 3'], 1, 'Szukaj pierwszego niezerowego elementu w każdym niezerowym wierszu. Są to 1 i 3 w kolumnach 2 i 4.']
+    ]
+  },
+  {
+    id: 'kronecker',
+    name: 'Twierdzenie Kroneckera–Capellego',
+    intro: 'Zobacz, jak jedna liczba w układzie decyduje o tym, czy rozwiązań jest zero, jedno czy nieskończenie wiele.',
+    rule: 'Układ Ax = b ma rozwiązanie dokładnie wtedy, gdy r(A) = r([A|b]). Jeśli ten wspólny rząd to liczba niewiadomych, rozwiązanie jest jedno. Jeśli jest mniejszy, rozwiązań jest nieskończenie wiele.',
+    steps: [
+      ['Zapisz układ z parametrem a', 'Niewiadomymi są x i y, a parametr a to ustalona liczba rzeczywista. Macierz A kończy się przed kreską, a macierz rozszerzona [A|b] obejmuje też kolumnę po prawej.',
+        eq('x + y = 2') + eq('2x + (a² + 1)y = a + 3') + eq(mat([[1,1,2],[2,'a² + 1','a + 3']], [], 2))],
+      ['Znajdź szczególne wartości a', 'Po eliminacji x współczynnik przy y to a² − 1. Sprawdź osobno obie wartości, przy których znika.',
+        eq('W₂ ← W₂ − 2W₁') + eq(mat([[1,1,2],[0,'a² − 1','a − 1']], [[1,1],[1,2]], 2)) + eq('a² − 1 = (a − 1)(a + 1)') + eq('<b>a = 1 lub a = −1</b>')],
+      ['Dla a ≠ 1 i a ≠ −1', 'Mamy dwa pivoty w A i dwie niewiadome, więc rozwiązanie jest jedno. Możesz podzielić przez a² − 1 i skrócić czynnik a − 1.',
+        eq('r(A) = r([A|b]) = 2') + eq('y = (a − 1)/(a² − 1)') + eq('<b>y = 1/(a + 1)</b>', '<b>x = 2 − y</b>')],
+      ['Dla a = 1', 'Drugi wiersz mówi tylko, że 0 = 0, więc zostaje jedno równanie na dwie niewiadome. Wybierz dowolne rzeczywiste t jako y i oblicz x.',
+        eq(mat([[1,1,2],[0,0,0]], [[1,1],[1,2]], 2)) + eq('r(A) = r([A|b]) = 1') + eq('(x, y) = (2 − t, t)') + eq('<b>Nieskończenie wiele rozwiązań</b>')],
+      ['Dla a = −1', 'Drugi wiersz wymaga, żeby 0 było równe −2. W macierzy rozszerzonej pojawił się dodatkowy pivot za kreską, więc rzędy się różnią.',
+        eq(mat([[1,1,2],[0,0,-2]], [[1,2]], 2)) + eq('r(A) = 1', 'r([A|b]) = 2') + eq('<b>Brak rozwiązań</b>')]
+    ],
+    tip: 'Przed skróceniem ułamka zapisz, kiedy mianownik znika. Skrócenie czynnika a − 1 za wcześnie ukryłoby przypadek a = 1.',
+    questions: [
+      ['Układ ma trzy niewiadome. Oba rzędy są równe 2. Ile jest rozwiązań?', ['Jedno','Nieskończenie wiele','Zero'], 1, 'Układ jest zgodny, a jedna z trzech niewiadomych pozostaje wolna.'],
+      ['Co oznacza ostatni wiersz tej macierzy rozszerzonej?' + eq(mat([[1,1,3],[0,0,5]], [], 2)), ['x = 0 i y = 0','y = 5','Sprzeczność'], 2, 'Z wiersza wynika 0x + 0y = 5, co jest niemożliwe.'],
+      ['W układzie z lekcji przyjmij a = 0. Która para spełnia oba równania?', ['(1, 1)','(2, 0)','(0, 2)'], 0, 'Po eliminacji mamy −y = −1, więc y = 1 i x = 2 − 1 = 1.']
+    ]
+  },
+  {
+    id: 'cramer',
+    name: 'Metoda Cramera',
+    intro: 'Wylicz każdą niewiadomą osobno, podmieniając po jednej kolumnie macierzy.',
+    rule: 'Dla kwadratowej macierzy A i det A ≠ 0 dzielimy wyznacznik po wymianie kolumny przez det A.',
+    steps: [
+      ['Oddziel współczynniki od wyników', 'W pierwszej kolumnie A stoją liczby przy x, w drugiej przy y. Kolumna b zawiera prawe strony obu równań.',
+        eq('2x + y = 7') + eq('x − y = 2') + eq('A =', mat([[2,1],[1,-1]]), 'b =', mat([[7],[2]]))],
+      ['Sprawdź wyznacznik główny', 'Wyznacznik oznaczymy literą W. Ponieważ W jest różny od zera, układ ma dokładnie jedno rozwiązanie i możemy użyć wzorów Cramera.',
+        eq('W = det A') + eq('W = 2 · (−1) − 1 · 1 = <b>−3</b>')],
+      ['Zastąp kolumnę x', 'Wstaw b do pierwszej kolumny i pozostaw drugą bez zmian. Wyznacznik tej macierzy oznaczamy przez Wₓ.',
+        eq('Wₓ = det', mat([[7,1],[2,-1]], [[0,0],[1,0]])) + eq('Wₓ = 7 · (−1) − 1 · 2 = −9') + eq('x = Wₓ / W = (−9)/(−3) = <b>3</b>')],
+      ['Zastąp kolumnę y', 'Wróć do pierwotnej macierzy A i tym razem wstaw b do drugiej kolumny. Mianownik obu ułamków jest ten sam.',
+        eq('Wᵧ = det', mat([[2,7],[1,2]], [[0,1],[1,1]])) + eq('Wᵧ = 2 · 2 − 7 · 1 = −3') + eq('y = Wᵧ / W = (−3)/(−3) = <b>1</b>')],
+      ['Sprawdź wynik', 'Wstaw x = 3 i y = 1 do początkowych równań. Przy trzech niewiadomych postępujesz tak samo, dodatkowo wymieniając trzecią kolumnę na b przy obliczaniu z.',
+        eq('2 · 3 + 1 = 7') + eq('3 − 1 = 2') + eq('<b>(x, y) = (3, 1)</b>')]
+    ],
+    tip: 'Jeśli W = 0, nie dziel przez W. Porównaj rzędy A i [A|b], żeby odróżnić brak rozwiązań od nieskończenie wielu.',
+    questions: [
+      ['W układzie zapisanym w kolejności x, y, z którą kolumnę zastąpisz, aby obliczyć Wᵧ?', ['Pierwszą','Trzecią','Drugą'], 2, 'Kolumny odpowiadają kolejnym niewiadomym. Współczynniki przy y są w drugiej.'],
+      ['Jeśli W = −4 i Wₓ = 12, ile wynosi x?', ['−3','3','−1/3'], 0, 'x = Wₓ / W = 12/(−4) = −3.'],
+      ['Dla kwadratowego układu W = 0. Co możesz stwierdzić na pewno?', ['Nie ma rozwiązań','Nie ma dokładnie jednego rozwiązania','Jest nieskończenie wiele rozwiązań'], 1, 'Macierz jest osobliwa. Dopiero sprawdzenie zgodności układu rozróżni dwa możliwe przypadki.']
+    ]
+  },
+  {
+    id: 'jordan',
+    name: 'Metoda Gaussa–Jordana',
+    intro: 'Znajdź macierz odwrotną 3 × 3, wykonując te same operacje po obu stronach kreski.',
+    rule: '[A | I] → [I | A⁻¹]. Kiedy po lewej otrzymasz macierz jednostkową, po prawej odczytasz odwrotność.',
+    steps: [
+      ['Dopisz macierz jednostkową', 'Po prawej stronie umieść jedynki na przekątnej i zera poza nią. Każda operacja będzie obejmować wszystkie sześć liczb w wierszu.',
+        eq(mat([[1,1,0,1,0,0],[1,2,1,0,1,0],[0,1,2,0,0,1]], [[0,3],[1,4],[2,5]], 3))],
+      ['Wyzeruj dół pierwszej kolumny', 'Odejmij pierwszy wiersz od drugiego. Po prawej stronie drugiego wiersza pierwsza liczba zmienia się z 0 na −1.',
+        eq('W₂ ← W₂ − W₁') + eq(mat([[1,1,0,1,0,0],[0,1,1,-1,1,0],[0,1,2,0,0,1]], [[1,0],[1,3]], 3))],
+      ['Wyzeruj dół drugiej kolumny', 'Od trzeciego wiersza odejmij nowy drugi wiersz. Na przekątnej mamy już same jedynki, więc możemy od razu zerować liczby nad nimi.',
+        eq('W₃ ← W₃ − W₂') + eq(mat([[1,1,0,1,0,0],[0,1,1,-1,1,0],[0,0,1,1,-1,1]], [[2,1],[2,3],[2,4],[2,5]], 3))],
+      ['Usuń jedynkę nad trzecim pivotem', 'Od drugiego wiersza odejmij trzeci. Po prawej stronie pierwsza liczba w drugim wierszu to teraz −1 − 1 = −2.',
+        eq('W₂ ← W₂ − W₃') + eq(mat([[1,1,0,1,0,0],[0,1,0,-2,2,-1],[0,0,1,1,-1,1]], [[1,2],[1,3],[1,4],[1,5]], 3))],
+      ['Dokończ lewą stronę', 'Od pierwszego wiersza odejmij drugi. Lewa połowa to teraz I, więc prawa połowa jest szukaną odwrotnością.',
+        eq('W₁ ← W₁ − W₂') + eq(mat([[1,0,0,3,-2,1],[0,1,0,-2,2,-1],[0,0,1,1,-1,1]], [[0,0],[1,1],[2,2]], 3))],
+      ['Sprawdź przez mnożenie', 'Pomnóż wyjściową macierz A przez odczytaną odwrotność. Na przykład na początku pierwszego wiersza iloczynu otrzymasz 1 · 3 + 1 · (−2) + 0 · 1 = 1.',
+        eq('A⁻¹ =', mat([[3,-2,1],[-2,2,-1],[1,-1,1]])) + eq('A · A⁻¹ =', mat([[1,0,0],[0,1,0],[0,0,1]], [[0,0]]))]
+    ],
+    tip: 'Jeśli podczas eliminacji po lewej powstaje cały wiersz zer, A nie ma odwrotności. Samo zero na przekątnej może wymagać tylko zamiany wierszy.',
+    questions: [
+      ['Co dopisujesz po prawej stronie A na początku odwracania?', ['Kopię A','Macierz zerową','Macierz jednostkową'], 2, 'Zaczynamy od [A | I], a kolejno wykonywane operacje przekształcają I w A⁻¹.'],
+      ['W₂ ← W₂ − 3W₁. Za kreską w tej samej kolumnie mamy 2 w W₁ i 5 w W₂. Co wpiszesz w W₂?', ['1','−1','5'], 1, 'Obliczamy 5 − 3 · 2 = −1. Operacja dotyczy także liczb za kreską.'],
+      ['Po lewej stronie macierzy rozszerzonej powstał wiersz złożony wyłącznie z zer. Co to oznacza?', ['A nie ma odwrotności','A⁻¹ = A','A⁻¹ = I'], 0, 'Rząd lewej macierzy jest mniejszy od jej wymiaru, więc nie da się uzyskać macierzy jednostkowej.']
+    ]
+  },
+  {
+    id: 'rownania',
+    name: 'Równania macierzowe',
+    intro: 'Rozwiąż AX = B i XA = B dla tych samych macierzy i porównaj oba wyniki.',
+    rule: 'Gdy A jest odwracalna, pomnóż obie strony równania przez A⁻¹ z tej strony, po której stoi A względem X.',
+    steps: [
+      ['Oblicz odwrotność A', 'Wybieramy dwie macierze kwadratowe, żeby dało się wykonać oba mnożenia. Wyznacznik A to 1, więc odwrotność istnieje.',
+        eq('A =', mat([[1,1],[0,1]]), 'B =', mat([[2,0],[1,3]])) + eq('A⁻¹ =', mat([[1,-1],[0,1]]))],
+      ['Gdy A stoi z lewej', 'Pomnóż obie strony z lewej przez A⁻¹. Sąsiednie czynniki A⁻¹A dają I, a IX to po prostu X.',
+        eq('AX = B') + eq('A⁻¹AX = A⁻¹B') + eq('<b>X = A⁻¹B</b>')],
+      ['Policz pierwszy wynik', 'Pierwszy wiersz wyniku to różnica pierwszego i drugiego wiersza B. Drugi wiersz B przechodzi do wyniku bez zmian.',
+        eq(mat([[1,-1],[0,1]], [[0,0],[0,1]]), '·', mat([[2,0],[1,3]])) + eq('X =', mat([[1,-3],[1,3]], [[0,0],[0,1]]))],
+      ['Gdy A stoi z prawej', 'Zacznij od drugiego równania i pomnóż obie strony z prawej. Tym razem do I skraca się iloczyn AA⁻¹.',
+        eq('XA = B') + eq('XAA⁻¹ = BA⁻¹') + eq('<b>X = BA⁻¹</b>')],
+      ['Porównaj kolejność czynników', 'Teraz pierwsza kolumna B zostaje bez zmian, a od drugiej odejmujesz pierwszą. Widzisz różnicę już w lewym górnym rogu obu wyników.',
+        eq(mat([[2,0],[1,3]]), '·', mat([[1,-1],[0,1]])) + eq('BA⁻¹ =', mat([[2,-2],[1,2]], [[0,0]])) + eq('A⁻¹B =', mat([[1,-3],[1,3]], [[0,0]]))]
+    ],
+    tip: 'W równaniu AX + C = B najpierw odejmij C. Potem pomnóż z lewej, otrzymując X = A⁻¹(B − C). Nawias obejmuje całą różnicę.',
+    questions: [
+      ['A jest odwracalna. Jak rozwiążesz XA = B?', ['X = A⁻¹B','X = BA⁻¹','X = AB'], 1, 'A stoi z prawej, więc pomnóż obie strony z prawej przez A⁻¹.'],
+      ['A jest odwracalna. Który wzór rozwiązuje AX + C = B?', ['X = A⁻¹(B − C)','X = A⁻¹B − C','X = (B − C)A⁻¹'], 0, 'Po odjęciu C otrzymujesz AX = B − C. Przez A⁻¹ pomnóż z lewej całą różnicę.'],
+      ['A i B są odwracalne. Jeśli AXB = C, to ile wynosi X?', ['B⁻¹CA⁻¹','A⁻¹B⁻¹C','A⁻¹CB⁻¹'], 2, 'Pomnóż najpierw z lewej przez A⁻¹, a potem z prawej przez B⁻¹.']
+    ]
+  },
+  {
+    id: 'wlasne',
+    name: 'Wartości i wektory własne',
+    intro: 'Znajdź kierunki, w których macierz rozciąga wektor, zachowuje go lub odwraca jego zwrot.',
+    rule: 'Av = λv dla v ≠ 0. Liczba λ to wartość własna, a odpowiadający jej niezerowy wektor v to wektor własny.',
+    steps: [
+      ['Sprawdź jeden wektor', 'Pomnóż macierz A przez wektor o obu współrzędnych równych 1. Otrzymasz jego trzykrotność, więc znaleźliśmy wartość własną 3.',
+        eq('A =', mat([[2,1],[1,2]])) + eq('A', mat([[1],[1]]), '=', mat([[3],[3]]), '= 3 ·', mat([[1],[1]]))],
+      ['Zbuduj równanie dla λ', 'Przenieś λv na lewą stronę i wyłącz v przed nawias. Układ (A − λI)v = 0 ma niezerowe rozwiązanie dokładnie wtedy, gdy wyznacznik macierzy A − λI znika.',
+        eq('Av − λv = 0') + eq('det', mat([['2 − λ',1],[1,'2 − λ']], [[0,0],[1,1]]), '= 0')],
+      ['Znajdź obie wartości własne', 'Rozwiń wyznacznik macierzy 2 × 2. Rozłóż otrzymany trójmian na czynniki i sprawdź, kiedy któryś z nich jest równy zero.',
+        eq('(2 − λ)² − 1 = 0') + eq('λ² − 4λ + 3 = 0') + eq('(λ − 1)(λ − 3) = 0') + eq('<b>λ₁ = 1</b>', '<b>λ₂ = 3</b>')],
+      ['Dla λ = 1', 'Po odjęciu I oba wiersze dają równanie x + y = 0. Wybierz x = 1, wtedy y = −1 i działanie A pozostawi ten wektor bez zmian.',
+        eq(mat([[1,1],[1,1]]), mat([['x'],['y']]), '=', mat([[0],[0]])) + eq('v₁ =', mat([[1],[-1]])) + eq('Av₁ = v₁')],
+      ['Dla λ = 3', 'Po odjęciu 3I otrzymasz −x + y = 0 i równoważne równanie x − y = 0. Możesz wybrać x = y = 1, co potwierdza pierwszy rachunek.',
+        eq(mat([[-1,1],[1,-1]]), mat([['x'],['y']]), '=', mat([[0],[0]])) + eq('v₂ =', mat([[1],[1]])) + eq('Av₂ = 3v₂')],
+      ['Porównaj działanie A', 'Wzdłuż pierwszej prostej A zachowuje każdy wektor, a wzdłuż drugiej trzykrotnie zwiększa jego długość. Każda niezerowa wielokrotność wybranego wektora własnego ma tę samą wartość własną.',
+        eq('A', mat([[2],[-2]]), '=', mat([[2],[-2]])) + eq('A', mat([[2],[2]]), '=', mat([[6],[6]]))]
+    ],
+    tip: 'Wektor zerowy jest wykluczony z definicji, ale sama wartość własna może wynosić zero. Wtedy macierz przekształca pewien niezerowy wektor w wektor zerowy.',
+    questions: [
+      ['Jeśli v ≠ 0 i Av = −2v, jaka jest wartość własna?', ['2','−2','−1/2'], 1, 'Liczba −2 oznacza podwojenie długości i zmianę zwrotu wektora.'],
+      ['Który wektor odpowiada wartości własnej 1 dla macierzy z lekcji?' + eq(mat([[2,1],[1,2]])), ['(1, 1)','(0, 0)','(3, −3)'], 2, 'Szukasz niezerowego wektora spełniającego x + y = 0. Mnożenie daje (3, −3).'],
+      ['Jakie wartości własne ma ta macierz diagonalna?' + eq(mat([[4,0],[0,2]])), ['4 i 2','4 i 0','8 i 6'], 0, 'Równanie (4 − λ)(2 − λ) = 0 ma pierwiastki 4 i 2.']
+    ]
+  }
+)
+
+;
+
+// extra.js
+{
+  const A = mat([[1, 2, 1], [1, 2, 2]])
+  const P = mat([[1, 1], [1, 2]])
+  const invP = mat([[2, -1], [-1, 1]])
+  const M = mat([[1, 1], [-2, 4]])
+  const col = (...values) => mat(values.map(x => [x]))
+  const u = col(1, 1), w = col(1, 2), v = col(4, 7)
+
+  lessons.push({
+    id: 'jednorodne',
+    name: 'Układ jednorodny i jądro',
+    intro: 'Sprawdź, które wektory macierz A przekształca w wektor zerowy.',
+    rule: 'Jądro A to zbiór rozwiązań Ax = 0. Jego wymiar to liczba kolumn A minus rząd A.',
+    steps: [
+      ['Ustaw zera po prawej',
+        'W układzie jednorodnym wszystkie wyrazy wolne są równe zero. Rozwiązanie (0, 0, 0) mamy od razu, ale poszukamy też innych.',
+        eq(A, col('x', 'y', 'z'), '=', col(0, 0)) +
+        eq('x + 2y + z = 0') + eq('x + 2y + 2z = 0')],
+      ['Odejmij równania',
+        'Odejmij pierwszy wiersz od drugiego. W drugim równaniu zostaje samo z, więc z = 0.',
+        eq('W₂ ← W₂ − W₁') +
+        eq(mat([[1, 2, 1, 0], [1, 2, 2, 0]], [], 3), '→',
+           mat([[1, 2, 1, 0], [0, 0, 1, 0]], [[1, 2]], 3))],
+      ['Wybierz parametr',
+        'Po podstawieniu z = 0 mamy jedno równanie z dwiema niewiadomymi. Możesz wybrać dowolną liczbę rzeczywistą t jako y, a wtedy x jest już wyznaczone.',
+        eq('x + 2y = 0') + eq('y = t', '⇒', 'x = −2t')],
+      ['Wyznacz bazę jądra',
+        'Wyciągnij t przed wektor. Każde rozwiązanie jest wielokrotnością jednego niezerowego wektora, więc sam ten wektor tworzy bazę jądra.',
+        eq(col('x', 'y', 'z'), '=', col('−2t', 't', 0), '=', 't', col(-2, 1, 0)) +
+        eq('dim ker A = 3 − 2 = 1')],
+      ['Sprawdź wynik',
+        'Wybierz t = 2 i pomnóż macierz przez otrzymany wektor. Każdy z dwóch wierszy daje zero.',
+        eq(A, col(-4, 2, 0), '=', col('−4 + 4 + 0', '−4 + 4 + 0'), '=', col(0, 0))]
+    ],
+    tip: 'Wektor zerowy zawsze należy do jądra, ale nigdy nie wchodzi do jego bazy. Jeśli jądro zawiera tylko zero, bazą jest zbiór pusty.',
+    questions: [
+      ['Macierz ma 5 kolumn i rząd 3. Ile parametrów swobodnych ma układ jednorodny?',
+        ['3', '2', '5'], 1, 'Każda z trzech kolumn wiodących wyznacza jedną zmienną. Pozostają 5 − 3 = 2 zmienne swobodne.'],
+      ['Który wektor należy do jądra tej macierzy?' + eq(A),
+        ['(2, 1, 0)', '(0, 0, 1)', '(2, −1, 0)'], 2, 'Oba iloczyny wiersza przez wektor dają 2 + 2 · (−1) + 0 = 0. To rozwiązanie dla t = −1.'],
+      ['Macierz kwadratowa A ma wyznacznik 7. Ile rozwiązań ma układ Ax = 0?',
+        ['Jedno', 'Żadnego', 'Nieskończenie wiele'], 0, 'Macierz jest odwracalna. Po pomnożeniu obu stron przez A⁻¹ zostaje x = 0.']
+    ]
+  }, {
+    id: 'baza',
+    name: 'Baza kolumn i obraz',
+    intro: 'Ustal, które kolumny wystarczą do zbudowania każdego możliwego wyniku mnożenia przez A.',
+    rule: 'Obraz A składa się ze wszystkich kombinacji liniowych jej kolumn. Liczba wektorów w bazie obrazu to rząd A.',
+    steps: [
+      ['Rozpisz iloczyn na kolumny',
+        'Wynik mnożenia to suma kolumn pomnożonych przez odpowiednie współrzędne wektora. Taka suma nazywa się kombinacją liniową.',
+        eq(A, col('x', 'y', 'z'), '=', 'x', u, '+', 'y', col(2, 2), '+', 'z', w)],
+      ['Znajdź zależność',
+        'Druga kolumna to dwukrotność pierwszej. Każdą sumę tych dwóch kolumn z dowolnymi współczynnikami da się zapisać za pomocą samej pierwszej.',
+        eq(col(2, 2), '=', '2', u) + eq('x', u, '+', 'y', col(2, 2), '=', '(x + 2y)', u)],
+      ['Znajdź kolumny wiodące',
+        'Odejmij pierwszy wiersz od drugiego. Pierwsze niezerowe liczby w kolejnych wierszach postaci schodkowej wskazują kolumny 1 i 3.',
+        eq(A, '→', mat([[1, 2, 1], [0, 0, 1]], [[0, 0], [1, 2]]))],
+      ['Wróć do macierzy A',
+        'Wybierz kolumny 1 i 3 z pierwotnej macierzy. Są niezależne, bo żadna nie jest wielokrotnością drugiej, a razem tworzą bazę całej płaszczyzny ℝ².',
+        eq(mat([[1, 2, 1], [1, 2, 2]], [[0, 0], [1, 0], [0, 2], [1, 2]]), '→', u, w) +
+        eq('dim im A = 2')],
+      ['Zbuduj konkretny wynik',
+        'Aby otrzymać wektor (4, 7), wystarczy wziąć pierwszą kolumnę raz, a trzecią trzy razy. Współczynnik przy drugiej kolumnie ustawiamy na zero.',
+        eq(A, col(1, 0, 3), '=', u, '+', '3', w, '=', v)]
+    ],
+    tip: 'Operacje na wierszach pomagają znaleźć numery kolumn wiodących. Ich wartości do bazy obrazu przepisuj zawsze z macierzy wyjściowej.',
+    questions: [
+      ['Które kolumny tworzą bazę obrazu tej macierzy?' + eq(mat([[1, 3, 0], [0, 0, 2]])),
+        ['Pierwsza i druga', 'Tylko druga', 'Pierwsza i trzecia'], 2, 'Druga to trzykrotność pierwszej. Pierwsza i trzecia wskazują dwa niezależne kierunki na płaszczyźnie.'],
+      ['Macierz o wymiarach 3 × 5 ma rząd 2. Ile wektorów ma baza jej obrazu?',
+        ['2', '3', '5'], 0, 'Wymiar obrazu jest równy rzędowi macierzy. Każda baza ma dokładnie tyle wektorów, ile wynosi wymiar przestrzeni.'],
+      ['Który wektor można otrzymać, mnożąc tę macierz przez wektor kolumnowy?' + eq(mat([[1, 2], [3, 6]])),
+        ['(1, 2)', '(2, 6)', '(3, 1)'], 1, 'Obie kolumny są wielokrotnościami (1, 3). Druga współrzędna wyniku to pierwsza pomnożona przez trzy.']
+    ]
+  }, {
+    id: 'zmiana',
+    name: 'Zmiana bazy',
+    intro: 'Opisz ten sam wektor za pomocą dwóch różnych par kierunków na płaszczyźnie.',
+    rule: 'Zapis [v]ᴮ oznacza współrzędne v w bazie B. Gdy P zawiera wektory tej bazy w kolumnach, v = P[v]ᴮ oraz [v]ᴮ = P⁻¹v.',
+    steps: [
+      ['Zbuduj macierz bazy',
+        'Ułóż wektory bazy B w kolumnach P, zachowując ich kolejność. Wyznacznik 1 potwierdza, że tworzą bazę płaszczyzny.',
+        eq('u =', u, 'w =', w, 'P =', P) + eq('det P = 1 · 2 − 1 · 1 = 1')],
+      ['Ustal, czego szukasz',
+        'Współrzędne [v]ᴮ mówią, ile razy użyć u i w, żeby otrzymać wektor v = (4, 7). Oznacz te liczby przez a i b.',
+        eq('a', u, '+', 'b', w, '=', v) + eq('a + b = 4', 'a + 2b = 7')],
+      ['Oblicz nowe współrzędne',
+        'Odejmij pierwsze równanie od drugiego, a dostaniesz b = 3. Teraz a = 4 − 3 = 1, co możesz też policzyć przez macierz odwrotną.',
+        eq('[v]ᴮ = P⁻¹v') + eq(invP, v, '=', col('8 − 7', '−4 + 7'), '=', col(1, 3))],
+      ['Wróć do bazy standardowej',
+        'Pomnóż P przez kolumnę nowych współrzędnych. Otrzymasz z powrotem (4, 7), choć w bazie B ten sam wektor ma zapis (1, 3).',
+        eq(P, col(1, 3), '=', col('1 + 3', '1 + 6'), '=', v)]
+    ],
+    tip: 'Kolejność wektorów w bazie ma znaczenie. Po zamianie miejscami u i w współrzędne tego samego wektora zmienią się z (1, 3) na (3, 1).',
+    questions: [
+      ['Kolumny P to wektory bazy B. Jak obliczysz współrzędne standardowe v, znając [v]ᴮ?',
+        ['P⁻¹[v]ᴮ', 'P[v]ᴮ', 'Pᵀ[v]ᴮ'], 1, 'Mnożenie przez P sumuje jej kolumny ze współczynnikami podanymi w [v]ᴮ.'],
+      ['Jakie są standardowe współrzędne wektora?' + eq('P =', P, '[v]ᴮ =', col(2, -1)),
+        ['(1, 0)', '(0, 1)', '(2, −1)'], 0, 'Wystarczy policzyć 2 · (1, 1) − (1, 2) = (1, 0).'],
+      ['Jakie są współrzędne v w bazie B?' + eq('P =', mat([[2, 0], [0, 3]]), 'v =', col(8, 6)),
+        ['(8, 6)', '(16, 18)', '(4, 2)'], 2, 'Rozwiąż 2a = 8 oraz 3b = 6. Pierwszego wektora bazy potrzeba cztery razy, drugiego dwa.']
+    ]
+  }, {
+    id: 'diagonalizacja',
+    name: 'Diagonalizacja i potęgi',
+    intro: 'Wykorzystaj bazę wektorów własnych, żeby obliczyć trzecią potęgę macierzy.',
+    rule: 'Jeżeli A = PDP⁻¹ i D jest diagonalna, to Aⁿ = PDⁿP⁻¹ dla każdej dodatniej liczby całkowitej n.',
+    steps: [
+      ['Znajdź wartości własne',
+        'Odejmij λ od obu liczb na przekątnej A i przyrównaj wyznacznik do zera. Pierwiastkami wielomianu są 2 i 3.',
+        eq('A =', M) + eq('det(A − λI) = (1 − λ)(4 − λ) + 2') + eq('λ² − 5λ + 6 = (λ − 2)(λ − 3)')],
+      ['Znajdź kierunki własne',
+        'Pierwszy wiersz równania Av = λv daje y = (λ − 1)x. Wybierz x = 1 i sprawdź oba otrzymane wektory przez mnożenie.',
+        eq(M, u, '=', col(2, 2), '=', '2', u) +
+        eq(M, w, '=', col(3, 6), '=', '3', w)],
+      ['Zbuduj P i D',
+        'Wstaw wektory własne do P, a ich wartości własne na przekątną D w tej samej kolejności. Ponieważ det P = 1, macierz P ma odwrotność.',
+        eq('P =', P, 'D =', mat([[2, 0], [0, 3]]), 'P⁻¹ =', invP) +
+        eq('AP = PD', '⇒', 'A = PDP⁻¹')],
+      ['Skróć iloczyn',
+        'W iloczynie trzech kopii A sąsiadujące P⁻¹ i P dają macierz jednostkową. Wystarczy podnieść do trzeciej potęgi liczby na przekątnej D.',
+        eq('A³ = PD(P⁻¹P)D(P⁻¹P)DP⁻¹') + eq('A³ = PD³P⁻¹') +
+        eq('D³ =', mat([['2³', 0], [0, '3³']]), '=', mat([[8, 0], [0, 27]]))],
+      ['Pomnóż macierze',
+        'Najpierw pomnóż pierwszą kolumnę P przez 8, a drugą przez 27. Następnie pomnóż otrzymaną macierz z prawej strony przez P⁻¹.',
+        eq('PD³ =', mat([[8, 27], [8, 54]])) +
+        eq('A³ =', mat([[8, 27], [8, 54]]), invP, '=', mat([[-11, 19], [-38, 46]]))]
+    ],
+    tip: 'Dla macierzy n × n potrzebujesz n liniowo niezależnych wektorów własnych. Przy powtarzającej się wartości własnej sprawdź, czy można znaleźć ich wystarczająco dużo.',
+    questions: [
+      ['Kolumny P to kolejno wektory własne dla λ = 5 i λ = −2. Co wpiszesz na przekątną D?',
+        ['−2, 5', '5, 2', '5, −2'], 2, 'Każda wartość własna musi być na tej samej pozycji co odpowiadający jej wektor w P.'],
+      ['Jakie liczby znajdą się na przekątnej D⁴?' + eq('D =', mat([[-2, 0], [0, 3]])),
+        ['16, 81', '−8, 12', '−16, 81'], 0, 'Potęgujemy każdą liczbę na przekątnej. Mamy (−2)⁴ = 16 oraz 3⁴ = 81.'],
+      ['Macierz 3 × 3 ma tylko dwa liniowo niezależne wektory własne w ℝ³. Czy można ją zdiagonalizować nad ℝ?',
+        ['Tak, zawsze', 'Nie', 'Tak, gdy det A ≠ 0'], 1, 'Do zbudowania odwracalnej macierzy P potrzeba trzech niezależnych kolumn będących wektorami własnymi.']
+    ]
+  })
+}
+
+;
+
+// 3d
+
+function mountVideo(host,lesson){
+host.innerHTML='<div class="flex between"><span id="part" class="label"></span><button class="light" id="reset">'+icon('reset')+'Przywróć widok</button></div><h2 id="title"></h2><p id="subtitle"></p><div class="panes"><canvas id="figure" tabindex="0" aria-label="Model 3D. Obróć, przeciągając lub używając klawiszy strzałek."></canvas><canvas id="math" aria-label="Macierz i obliczenia dla tego kroku"></canvas></div><div class="bar"><button id="run">Odtwórz</button><input id="seek" type="range" min="0" step=".01" aria-label="Pozycja w lekcji"><time id="viewtime"></time><button id="speed" aria-label="Zmień tempo">1×</button></div><div id="steps"></div><p id="note"></p><p class="hint">Przeciągnij model lub użyj strzałek. Wybierz etap, aby zobaczyć jego wynik i naciśnij „Odtwórz”, żeby obejrzeć przebieg.</p>'
+const el=s=>host.querySelector(s),stage=document.createElement('canvas'),title=el('#title'),sub=el('#subtitle'),note=el('#note'),fig=el('#figure'),math=el('#math'),seek=el('#seek'),run=el('#run')
 stage.width=1440;stage.height=900
 const scenes=[(()=>{
 const $=s=>document.querySelector(s),c=stage,g=c.getContext('2d'),mint='#61ebcf',gold='#ffcf79',ice='#edf6ff',muted='#a3bdd5',blue='#89afff',cols=['#ff9288',mint,blue],p=[1,1,1],S=[[2,0,0],[0,1,0],[0,0,1]],R=[[0,-1,0],[1,0,0],[0,0,1]],dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),mul=(A,v)=>A.map(a=>dot(a,v)),prod=(A,B)=>A.map(a=>B.map((_,j)=>dot(a,B.map(b=>b[j])))),rot=a=>[[Math.cos(a),-Math.sin(a),0],[Math.sin(a),Math.cos(a),0],[0,0,1]],scale=x=>[[x,0,0],[0,1,0],[0,0,1]],ease=t=>(t=Math.min(1,Math.max(0,t)),t*t*(3-2*t))
@@ -131,6 +1167,43 @@ function determinant(T,a,b){
 }
 return determinant
 })())
+
+const hashes=['macierze','gauss','wyznacznik']
+let t=0,dt=lesson?8:9,len=dt*steps[lesson].length,playing=false,angle=.58,tilt=.46,rate=1,now=0,drag=null,raf
+seek.max=len
+function crop(dest,x,y,w,h){if(dest.width!==w||dest.height!==h){dest.width=w;dest.height=h}dest.getContext('2d').drawImage(stage,x,y,w,h,0,0,w,h)}
+function show(){
+scenes[lesson](t,angle,tilt)
+if(lesson){crop(fig,40,200,717,536);crop(math,777,200,623,536)}else{crop(fig,40,207,758,550);crop(math,818,207,582,550)}
+let k=Math.min(steps[lesson].length-1,Math.floor(t/dt))
+el('#part').textContent=hashes[lesson].toUpperCase()+'  /  KROK '+(k+1)+' Z '+steps[lesson].length
+Array.from(el('#steps').children).forEach((b,i)=>b.setAttribute('aria-current',i===k))
+seek.value=t;run.textContent=playing?'Pauza':t===len?'Powtórz':'Odtwórz';el('#viewtime').textContent=Math.floor(t)+' / '+len+' s'
+}
+el('#reset').onclick=()=>{angle=.58;tilt=.46;show()}
+el('#speed').onclick=e=>{rate=rate===1?.5:rate===.5?1.5:1;e.target.textContent=String(rate).replace('.',',')+'×'}
+run.onclick=()=>{if(!playing&&Math.abs(t%dt-(dt-.01))<.001)t=Math.floor(t/dt)*dt;else if(t>=len-.02)t=0;playing=!playing;show()}
+seek.oninput=()=>{playing=false;t=+seek.value;show()}
+fig.onpointerdown=e=>{fig.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,angle,tilt];playing=false;show()}
+function orient(x,y){angle=x;tilt=Math.min(1.25,Math.max(-.9,y));show()}
+fig.onpointermove=e=>{if(drag)orient(drag[2]+(e.clientX-drag[0])*.009,drag[3]+(e.clientY-drag[1])*.007)}
+fig.onlostpointercapture=()=>drag=null
+fig.onkeydown=e=>{if(e.key.startsWith('Arrow')){e.preventDefault();orient(angle+.12*((e.key==='ArrowRight')-(e.key==='ArrowLeft')),tilt+.12*((e.key==='ArrowUp')-(e.key==='ArrowDown')))}}
+
+steps[lesson].forEach((s,i)=>{let b=document.createElement('button');b.textContent=(i+1)+'. '+s;b.onclick=()=>{t=(i+1)*dt-.01;playing=false;show()};el('#steps').append(b)})
+run.className='primary'
+function frame(n){
+ if(!host.isConnected||!playing)return
+ t=Math.min(len,t+Math.min(.08,(n-now)/1000)*rate)
+ if(t===len)playing=false
+ show()
+ now=n
+ if(playing)raf=requestAnimationFrame(frame)
+}
+run.addEventListener('click',()=>{cancelAnimationFrame(raf);if(playing){now=performance.now();raf=requestAnimationFrame(frame)}})
+show()
+return ()=>{playing=false;cancelAnimationFrame(raf);show()}
+}
 const steps=[['Skalowanie','Obrót','R · S','S · R'],['Układ','Zero w W₂','Zero w W₃','Trójkąt','Oblicz z','Oblicz y','Oblicz x']]
 const quiz=[
 [['Podwajasz x punktu (3, 2, 1). Gdzie trafi?',['(6, 4, 2)','(6, 2, 1)','(3, 4, 1)'],1,'Zmieniasz tylko x. Dwa razy trzy daje sześć.'],
@@ -145,41 +1218,825 @@ quiz.push([
  ['Ścinamy bryłę równolegle do podstawy, zachowując jej wysokość. Co dzieje się z objętością?',['Nie zmienia się','Rośnie','Maleje'],0,'Objętość to pole podstawy razy wysokość. Obie wielkości zostały zachowane.'],
  ['Macierz o wyznaczniku −5 przekształca sześcian jednostkowy. Jaka jest objętość obrazu?',['−5','5','0'],1,'Objętość jest dodatnia i wynosi |−5| = 5. Znak minus oznacza zmianę orientacji.']
 ])
-const hashes=['macierze','gauss','wyznacznik']
-let lesson=0,t=0,len=36,dt=9,playing=false,angle=.58,tilt=.46,rate=1,now=0,idx=0,won=false,drag=null
-function crop(dest,x,y,w,h){if(dest.width!==w||dest.height!==h){dest.width=w;dest.height=h}dest.getContext('2d').drawImage(stage,x,y,w,h,0,0,w,h)}
-function show(){
-scenes[lesson](t,angle,tilt)
-if(lesson){crop(fig,40,200,717,536);crop(math,777,200,623,536)}else{crop(fig,40,207,758,550);crop(math,818,207,582,550)}
-let k=Math.min(steps[lesson].length-1,Math.floor(t/dt))
-el('#part').textContent=hashes[lesson].toUpperCase()+'  /  KROK '+(k+1)+' Z '+steps[lesson].length
-Array.from(el('#steps').children).forEach((b,i)=>b.setAttribute('aria-current',i===k))
-seek.value=t;run.textContent=playing?'Pauza':t===len?'Powtórz':'Odtwórz';el('time').textContent=Math.floor(t)+' / '+len+' s'
-}
-function ask(){won=false;let [q,a,j,h]=quiz[lesson][idx];el('#score').textContent='SPRAWDŹ SIĘ   /   '+(idx+1)+' Z 3';el('#q').textContent=q;let f=el('#feedback'),n=el('#next');n.hidden=true;f.textContent='';el('.answers').replaceChildren()
-a.forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;b.onclick=()=>{if(won)return;won=i===j;b.setAttribute('aria-pressed',won);f.className=won?'ok':'try';f.textContent=(won?'Dobrze! ':'Spróbuj jeszcze raz. ')+h;if(!won)b.disabled=true;else{n.hidden=false;n.textContent=idx===2?'Powtórz zestaw':'Kolejne pytanie';if(idx===2)el('#score').textContent='BRAWO! WSZYSTKIE 3 ZADANIA ROZWIĄZANE'}};el('.answers').append(b)})}
-function openLesson(n){lesson=n;dt=n?8:9;len=dt*steps[n].length;seek.max=len;t=0;idx=0;playing=false;angle=.58;tilt=.46
-;['mac','gau','det'].forEach((s,i)=>el('#'+s).setAttribute('aria-pressed',i===n));el('#other').textContent=['Przećwicz metodę Gaussa','Przećwicz wyznaczniki','Przećwicz mnożenie macierzy'][n];el('#steps').replaceChildren()
-steps[n].forEach((s,i)=>{let b=document.createElement('button');b.textContent=(i+1)+'. '+s;b.onclick=()=>{t=(i+1)*dt-.01;playing=false;show()};el('#steps').append(b)});show();ask()}
-function route(){openLesson(Math.max(0,hashes.indexOf(location.hash.slice(1))));scrollTo(0,0)}
-function selectLesson(i){if(location.hash==='#'+hashes[i])route();else location.hash=hashes[i]}
-window.addEventListener('hashchange',route)
-;['mac','gau','det'].forEach((s,i)=>el('#'+s).onclick=()=>selectLesson(i))
-el('#other').onclick=()=>selectLesson((lesson+1)%3)
-el('#test').onclick=e=>{e.preventDefault();playing=false;show();el('#zadania').scrollIntoView()}
-el('#copy').onclick=async()=>{let url=location.href.split('#')[0]+'#'+hashes[lesson];try{await navigator.clipboard.writeText(url);el('#copy').textContent='Skopiowano';setTimeout(()=>el('#copy').textContent='Kopiuj link do lekcji',1800)}catch{prompt('Skopiuj adres lekcji',url)}}
-if(location.protocol==='file:')el('#copy').hidden=true
 
-el('#next').onclick=()=>{idx=(idx+1)%3;ask();el('.answers button').focus()}
-el('#reset').onclick=()=>{angle=.58;tilt=.46;show()}
-el('#speed').onclick=e=>{rate=rate===1?.5:rate===.5?1.5:1;e.target.textContent=String(rate).replace('.',',')+'×'}
-run.onclick=()=>{if(!playing&&Math.abs(t%dt-(dt-.01))<.001)t=Math.floor(t/dt)*dt;else if(t>=len-.02)t=0;playing=!playing;show()}
-seek.oninput=()=>{playing=false;t=+seek.value;show()}
-fig.onpointerdown=e=>{fig.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,angle,tilt];playing=false;show()}
-function orient(x,y){angle=x;tilt=Math.min(1.25,Math.max(-.9,y));show()}
-fig.onpointermove=e=>{if(drag)orient(drag[2]+(e.clientX-drag[0])*.009,drag[3]+(e.clientY-drag[1])*.007)}
-fig.onlostpointercapture=()=>drag=null
-fig.onkeydown=e=>{if(e.key.startsWith('Arrow')){e.preventDefault();orient(angle+.12*((e.key==='ArrowRight')-(e.key==='ArrowLeft')),tilt+.12*((e.key==='ArrowUp')-(e.key==='ArrowDown')))}}
-function frame(n){if(playing){t=Math.min(len,t+Math.min(.08,(n-now)/1000)*rate);if(t===len)playing=false;show()}now=n;requestAnimationFrame(frame)}
-route();requestAnimationFrame(frame)
-</script></html>
+;
+
+// practice.js
+const renderPractice=(()=>{
+  let random=Math.random
+  const pick=a=>a[Math.floor(random()*a.length)], r=()=>pick([-3,-2,-1,0,1,2,3,4]),
+    nonzero=()=>pick([-2,-1,1,2]), grid=(m,n,f=r)=>Array.from({length:m},(_,i)=>Array.from({length:n},(_,j)=>f(i,j))),
+    par=n=>n<0?'('+n+')':String(n), dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0), det=([[a,b],[c,d]])=>a*d-b*c,
+    frac=(a,b)=>{if(b<0){a=-a;b=-b}let u=Math.abs(a),v=b;while(v)[u,v]=[v,u%v];return b===u?String(a/u):a/u+'/'+(b/u)},
+    detText=([[a,b],[c,d]])=>par(a)+' · '+par(d)+' − '+par(b)+' · '+par(c),
+    topics=['Wymiary','Dodawanie','Odejmowanie','Mnożenie przez liczbę','Transpozycja','Iloczyn macierzy','Potęgowanie','Wyznacznik 2 × 2','Reguła Sarrusa','Macierz odwrotna','Rząd macierzy','Metoda Cramera','Eliminacja Gaussa']
+  // Exact equality for rational answers, including terminating decimal input.
+  function read(s){
+    const t=s.trim().replaceAll('−','-').replace(',','.')
+    if(/^[+-]?\d+\s*\/\s*[+-]?\d+$/.test(t)){
+      const [n,d]=t.split('/').map(x=>BigInt(x.trim()))
+      return d?[n,d]:null
+    }
+    if(!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(t))return null
+    return [BigInt(t.replace('.','')),10n**BigInt((t.split('.')[1]||'').length)]
+  }
+  function same(x,y){
+    let a=read(x),b=read(String(y))
+    return !!a && !!b && a[0]*b[1]===b[0]*a[1]
+  }
+  function make(k){
+    const m=pick([2,3]),n=pick([2,3])
+    if(k===0){
+      const h=pick([1,2,3]),w=pick([2,3,4])
+      return ['Podaj wymiary macierzy A.',eq('A =',mat(grid(h,w))),[[h,w]],'Najpierw policz poziome wiersze, potem pionowe kolumny.',['Liczba wierszy to '+h+', a liczba kolumn to '+w+'. Wymiary zapisujemy w kolejności '+h+' × '+w+'.'],['Wiersze','Kolumny']]
+    }
+    if(k<=3){
+      const A=grid(m,n),B=grid(m,n),f=pick([-3,-2,2,3]),op=['','+','−','·'][k]
+      const C=grid(m,n,(i,j)=>k===1?A[i][j]+B[i][j]:k===2?A[i][j]-B[i][j]:f*A[i][j])
+      const T=grid(m,n,(i,j)=>k===3?f+' · '+par(A[i][j]):A[i][j]+' '+op+' '+par(B[i][j]))
+      return ['Oblicz wynik działania.',k===3?eq(f,'·',mat(A)):eq(mat(A),op,mat(B)),C,
+        k===3?'Pomnóż każdy element przez tę samą liczbę.':'Połącz elementy o tych samych indeksach.',
+        ['Rozpisz działanie osobno dla każdego pola.'+eq(mat(T)), 'Wykonaj rachunki z uwzględnieniem znaków.'+eq(mat(C))]]
+    }
+    if(k===4){
+      const A=grid(m,n),C=grid(n,m,(i,j)=>A[j][i])
+      return ['Wyznacz Aᵀ.',eq('A =',mat(A)),C,'Zamień wiersze na kolumny bez odwracania kolejności liczb.',
+        ['Zapisz pierwszy wiersz jako pierwszą kolumnę.'+eq(mat(A,A[0].map((x,i)=>[0,i])),'→',mat(C,C.map((x,i)=>[i,0]))),'Tak samo przepisz pozostałe wiersze. Wynik ma wymiary '+n+' × '+m+'.']]
+    }
+    if(k<=6){
+      const d=k===5?n:2,A=grid(2,d),B=k===6?A:grid(d,2)
+      const C=grid(2,2,(i,j)=>dot(A[i],B.map(row=>row[j])))
+      const explain=C.flatMap((row,i)=>row.map((v,j)=>'C<sub>'+(i+1)+(j+1)+'</sub> = '+A[i].map((a,l)=>par(a)+' · '+par(B[l][j])).join(' + ')+' = <b>'+v+'</b>'))
+      return [k===6?'Oblicz C = A².':'Oblicz C = A · B.',k===6?eq('A =',mat(A)):eq(mat(A),'·',mat(B)),C,'Mnożysz wiersz z lewej przez kolumnę z prawej, potem dodajesz iloczyny.',
+        [k===6?'A² to A · A.'+eq(mat(A),'·',mat(A)):'Dwa wiersze A i dwie kolumny B dają wynik 2 × 2.',...explain]]
+    }
+    if(k===7){
+      const A=grid(2,2)
+      return ['Oblicz det A.',eq('A =',mat(A)),[[det(A)]],'Od iloczynu na głównej przekątnej odejmij iloczyn na drugiej.',
+        ['Dla wierszy (a, b) i (c, d) stosujemy ad − bc.','det A = '+detText(A)+' = <b>'+det(A)+'</b>']]
+    }
+    if(k===8){
+      const A=grid(3,3),diag=dir=>[0,1,2].map(j=>A.map((row,i)=>row[(3+j+dir*i)%3])),
+        sum=ds=>ds.reduce((s,[x,y,z])=>s+x*y*z,0),P=sum(diag(1)),N=sum(diag(-1))
+      const terms=dir=>diag(dir).map(d=>d.map(par).join(' · ')).join(' + ')
+      return ['Oblicz det A metodą Sarrusa.',eq('A =',mat(A)),[[P-N]],'Dopisz dwie pierwsze kolumny z prawej. Zsumuj po trzy iloczyny w obu kierunkach.',
+        ['Po dopisaniu kolumn otrzymasz'+eq(mat(A.map(row=>row.concat(row.slice(0,2))),[],3)),
+          '↘ '+terms(1)+' = '+P,'↙ '+terms(-1)+' = '+N,'det A = '+P+' − '+par(N)+' = <b>'+(P-N)+'</b>']]
+    }
+    if(k===9||k===11){
+      let A;do{A=grid(2,2)}while(!det(A))
+      const [[a,b],[c,d]]=A,D=det(A)
+      if(k===9){
+        const J=[[d,-b],[-c,a]],C=J.map(row=>row.map(v=>frac(v,D)))
+        return ['Wyznacz A⁻¹.',eq('A =',mat(A)),C,'Najpierw oblicz wyznacznik. W odpowiedzi możesz użyć ułamków zwykłych.',
+          ['det A = '+detText(A)+' = '+D+'. Istnieje macierz odwrotna.',
+           'Zamień miejscami a i d, zmień znaki b oraz c.'+eq(mat(J)),
+           'Podziel każdy element przez '+D+'.'+eq('A⁻¹ =',mat(C))]]
+      }
+      const x=r(),y=r(),u=a*x+b*y,v=c*x+d*y,X=[[u,b],[v,d]],Y=[[a,u],[c,v]]
+      return ['Rozwiąż układ metodą Cramera.',eq(mat(A),'·',mat([['x'],['y']]),'=',mat([[u],[v]])),[[x,y]],
+        'Podstaw kolumnę wyrazów wolnych w miejsce odpowiedniej kolumny macierzy współczynników.',
+        ['D = '+detText(A)+' = '+D,'Zastąp pierwszą kolumnę, a potem drugą.'+eq('Dₓ = det',mat(X),'= '+det(X))+eq('Dᵧ = det',mat(Y),'= '+det(Y)),
+          'x = '+det(X)+' / '+par(D)+' = '+x+', y = '+det(Y)+' / '+par(D)+' = '+y+'.'],['x','y']]
+    }
+    if(k===10){
+      const rank=pick([0,1,1,2,2,2,3,3]),a=nonzero(),b=nonzero(),c=nonzero()
+      const U=grid(3,3,(i,j)=>i>=rank||j<i?0:j===i?nonzero():r())
+      const A=grid(3,3,(i,j)=>U[i][j]+(i===1?a*U[0][j]:i===2?b*U[0][j]+c*U[1][j]:0))
+      return ['Wyznacz rząd macierzy A.',eq('A =',mat(A)),[[rank]],'Sprowadź macierz do postaci schodkowej. Policz wiersze niezerowe.',
+        rank?['W₂ ← W₂ − '+par(a)+' · W₁, następnie W₃ ← W₃ − '+par(b)+' · W₁.',
+          'Z nowym W₂ wykonaj W₃ ← W₃ − '+par(c)+' · W₂.'+eq(mat(U)),'Liczba niezerowych wierszy w postaci schodkowej wynosi '+rank+'.']:['Wszystkie wiersze są zerowe, więc rząd wynosi 0.']]
+    }
+    const a=nonzero(),b=nonzero(),c=nonzero(),p=nonzero(),q=nonzero(),s=nonzero(),x=r(),y=r(),z=r(),u=x+a*y+b*z,v=y+c*z
+    const U=[[1,a,b,u],[0,1,c,v],[0,0,1,z]],V=grid(3,4,(i,j)=>U[i][j]+(i===2?s*U[1][j]:0)),
+      A=grid(3,4,(i,j)=>V[i][j]+(i===1?p*U[0][j]:i===2?q*U[0][j]:0))
+    return ['Rozwiąż układ metodą Gaussa. Kolumny odpowiadają x, y, z i wyrazom wolnym.',eq(mat(A,[],3)),[[x,y,z]],
+      'Wyzeruj liczby pod główną przekątną. Zacznij podstawianie od ostatniego wiersza.',
+      ['W₂ ← W₂ − '+par(p)+' · W₁ oraz W₃ ← W₃ − '+par(q)+' · W₁.'+eq(mat(V,[],3)),
+       'W₃ ← W₃ − '+par(s)+' · W₂.'+eq(mat(U,[],3)),
+       'z = '+z+', więc y = '+v+' − '+par(c)+' · '+par(z)+' = '+y+'.',
+       'x = '+u+' − '+par(a)+' · '+par(y)+' − '+par(b)+' · '+par(z)+' = '+x+'.'],['x','y','z']]
+  }
+  function task(k){
+    const [prompt,illustration,answer,hint,steps,labels]=make(k)
+    return {k,prompt,illustration,answer,hint,steps,labels,values:answer.flat().map(()=>''),checked:false,reveal:false}
+  }
+  const matches=t=>t.answer.flat().map((x,i)=>same(t.values[i],x)),passed=t=>matches(t).every(Boolean)
+  // Park–Miller sequence for the exam only. The shared URL contains just the starting number.
+  function examSet(start){
+    let state=start
+    random=()=>((state=state*48271%2147483647)/2147483647)
+    try{return [0,pick([1,2,3]),4,5,pick([6,7]),8,9,10,11,12].map(task)}
+    finally{random=Math.random}
+  }
+  const online=location.protocol==='https:'||location.protocol==='http:'
+  const keys=new URLSearchParams(location.search).getAll('zestaw')
+  const shared=keys.length===1&&/^[1-9]\d{0,7}$/.test(keys[0])
+  const newKey=()=>1+Math.floor(Math.random()*99999999)
+  let key=shared?Number(keys[0]):newKey(),revision=false
+  let topic='mix',practice=task(5),test=examSet(key),pos=0,done=false
+  const link=()=>location.origin+location.pathname+'?zestaw='+key+'#egzamin'
+  function resetExam(){
+    const next=newKey()
+    key=next===key?key%99999999+1:next
+    if(online&&keys.length){
+      const url=new URL(location.href)
+      url.searchParams.set('zestaw',key)
+      history.replaceState(history.state,'',url)
+    }
+    test=examSet(key);pos=0;done=false;revision=false
+  }
+  const solution=t=>'<ol>'+t.steps.map(s=>'<li>'+s+'</li>').join('')+'</ol>'
+  const actions=(a,s,primary=false)=>'<button type="button" data-do="'+a+'" class="'+(primary?'primary':'')+'">'+s+'</button>'
+  const result=t=>t.labels?t.labels.map((x,i)=>x+' = '+t.answer[0][i]).join(', '):t.values.length===1?t.answer[0][0]:mat(t.answer)
+  function view(root,mode){
+    const exam=mode==='egzamin',t=exam?test[pos]:practice
+    const node=document.createElement('div')
+    node.className='pr'
+    root.replaceChildren(node)
+    const refresh=()=>view(root,mode)
+    const get=s=>node.querySelector(s)
+    function reroll(){
+      let next
+      do{next=task(topic==='mix'?Math.floor(Math.random()*topics.length):Number(topic))}
+      while(next.k===practice.k&&next.illustration===practice.illustration)
+      practice=next;refresh()
+    }
+    const share=exam&&online?actions('share','Kopiuj link do zestawu'):''
+    function control(fn){
+      node.onclick=async e=>{
+        const b=e.target.closest('[data-do]')
+        if(!b)return
+        const action=b.dataset.do
+        if(action==='share'){
+          const url=link()
+          try{
+            await navigator.clipboard.writeText(url)
+            b.textContent='Skopiowano!'
+            setTimeout(()=>b.textContent='Kopiuj link do zestawu',1800)
+          }catch{window.prompt('Skopiuj link do pełnego zestawu 10 zadań',url)}
+        }else if(action==='reset'){
+          if(!done&&test.some(q=>q.values.some(Boolean))&&!window.confirm('Nowy egzamin usunie wpisane odpowiedzi. Wylosować nowy zestaw?'))return
+          resetExam();refresh()
+        }else fn(action)
+      }
+    }
+    if(exam&&done){
+      const fail=test.filter(q=>!passed(q))
+      node.innerHTML='<div class="panel"><div class="pr-top"><h2>Wynik '+(test.length-fail.length)+' / '+test.length+'</h2><div class="pr-tools">'+(fail.length?actions('retry','Popraw błędy',true):'')+actions('reset','Nowy egzamin')+share+'</div></div><p>'+(fail.length?'Rozwiń zadanie, by prześledzić rachunki.':'Wszystkie odpowiedzi są poprawne. Brawo!')+'</p>'+
+        test.map((q,i)=>'<details><summary>'+(i+1)+'. '+topics[q.k]+' <span class="'+(passed(q)?'pr-good':'pr-warn')+'">'+(passed(q)?'✓ Dobrze':'Do poprawy')+'</span></summary>'+q.prompt+q.illustration+
+          '<p>Twoja odpowiedź</p>'+eq(q.labels?q.labels.map((s,j)=>s+' = '+q.values[j]).join(', '):mat(q.answer.map((row,h)=>row.map((_,j)=>q.values[h*row.length+j]))))+
+          solution(q)+eq('Wynik',result(q))+'</details>').join('')+'</div>'
+      control(a=>{if(a==='retry'){test=fail.map(q=>({...q,values:q.values.map(()=>'')}));pos=0;done=false;revision=true;refresh()}})
+      return
+    }
+    const n=t.answer[0].length
+    const fields=t.values.map((_,i)=>{
+      const label=t.labels?t.labels[i]:t.values.length===1?'Wynik':'Wiersz '+(Math.floor(i/n)+1)+', kolumna '+(i%n+1)
+      return '<label>'+(t.labels?label:'')+'<input autocomplete="off" spellcheck="false" maxlength="24" aria-label="'+label+'" type="text"></label>'
+    }).join('')
+    const toolbar=exam?'<div class="pr-count"><b>'+(revision?'Poprawa':'Egzamin')+' · '+(pos+1)+' z '+test.length+'</b><progress aria-label="Ukończone zadania" value="'+pos+'" max="'+test.length+'"></progress></div><div class="pr-tools">'+share+actions('reset','Nowy egzamin')+'</div>':
+      '<label>Temat <select><option value="mix">Wszystkie tematy</option>'+topics.map((s,i)=>'<option value="'+i+'">'+s+'</option>').join('')+'</select></label>'+actions('new','Losuj nowe')
+    node.innerHTML='<div class="panel"><div class="pr-top">'+toolbar+'</div><form><div class="pr-body"><div><small>'+topics[t.k]+'</small><h2>'+t.prompt+'</h2>'+t.illustration+'</div>'+
+      '<div class="pr-answer"><b>Twoja odpowiedź</b><div style="--n:'+n+'" class="pr-grid '+(t.labels||t.values.length===1?'':'pr-matrix')+'">'+fields+'</div><p>Wpisz liczbę lub ułamek, np. −2, 0,5 lub 1/3.</p></div></div>'+
+      '<div class="pr-tools"><button class="primary" type="submit">'+(exam?(pos===test.length-1?'Zakończ i sprawdź':'Zapisz i przejdź dalej'):'Sprawdź')+'</button>'+
+      (exam?(pos?actions('back','Wróć do poprzedniego'):''):actions('hint','Wskazówka')+actions('show','Rozwiązanie'))+'</div>'+
+      '<div class="pr-msg" role="status"></div><div class="pr-steps"></div></form></div>'
+    const inputs=[...node.querySelectorAll('input')],msg=get('.pr-msg')
+    function feedback(){
+      msg.innerHTML=''
+      inputs.forEach(x=>x.removeAttribute('aria-invalid'))
+      if(exam)return
+      const ok=matches(t)
+      if(t.checked){
+        inputs.forEach((x,i)=>x.setAttribute('aria-invalid',!ok[i]))
+        msg.innerHTML=passed(t)?'<b class="pr-good">Brawo! Wynik jest poprawny.</b> '+actions('new','Kolejne zadanie'):'<b class="pr-warn">Sprawdź zaznaczone pola. Poprawne odpowiedzi '+ok.filter(Boolean).length+' z '+ok.length+'.</b>'
+      }
+      get('.pr-steps').innerHTML=t.reveal?'<h3>Rozwiązanie krok po kroku</h3>'+solution(t)+eq('Wynik',result(t)):t.hintOpen?'<p>'+t.hint+'</p>':''
+      get('[data-do="show"]').textContent=t.reveal?'Ukryj rozwiązanie':'Rozwiązanie'
+    }
+    inputs.forEach((x,i)=>{
+      x.value=t.values[i]
+      x.oninput=()=>{t.values[i]=x.value;t.checked=false;feedback()}
+    })
+    if(!exam){get('select').value=topic;get('select').onchange=e=>{topic=e.target.value;reroll()}}
+    get('form').onsubmit=e=>{
+      e.preventDefault()
+      // Only validated numeric strings can reach the review page.
+      t.values=inputs.map(x=>x.value)
+      const bad=t.values.findIndex(x=>!read(x))
+      if(bad!==-1){
+        msg.textContent='Uzupełnij wszystkie pola. Użyj liczby lub ułamka z mianownikiem różnym od zera.'
+        inputs[bad].setAttribute('aria-invalid','true');inputs[bad].focus();return
+      }
+      if(exam){
+        if(pos<test.length-1)pos++
+        else done=true
+        refresh()
+      }else{
+        t.checked=true
+        if(passed(t))t.reveal=true
+        feedback()
+      }
+    }
+    control(a=>{
+      if(a==='new')reroll()
+      else if(a==='back'){pos--;refresh()}
+      else if(a==='hint'){t.hintOpen=!t.hintOpen;t.reveal=false;feedback()}
+      else if(a==='show'){t.reveal=!t.reveal;t.hintOpen=false;feedback()}
+    })
+    feedback()
+  }
+  view.choose=id=>{if(topics[id]&&topic!==id){topic=id;practice=task(+id)}}
+  return view
+})()
+
+;
+
+// calc.js
+function createCalculator(manual=false) {
+  // Każda liczba to nieskracalny ułamek o dodatnim mianowniku.
+  function q(n,d=1n) {
+    if (!d) throw new Error('Mianownik nie może być zerem.')
+    if (d<0n) { n=-n; d=-d }
+    let a=n<0n?-n:n, b=d
+    while (b) [a,b]=[b,a%b]
+    return [n/a,d/a]
+  }
+  const zero=q(0n), one=q(1n), nz=a=>a[0]!==0n
+  const add=([a,b],[c,d])=>q(a*d+c*b,b*d), mul=([a,b],[c,d])=>q(a*c,b*d)
+  const neg=([a,b])=>[-a,b], sub=(x,y)=>add(x,neg(y)), div=([a,b],[c,d])=>q(a*d,b*c)
+  const fmt=([a,b])=>(b===1n?String(a):a+'/'+b).replace('-','−')
+  const factor=v=>v[0]<0n?'('+fmt(v)+')':fmt(v)
+  function read(s,hint=false) {
+    s=s.trim().replace(/−/g,'-').replace(',','.')
+    if (!hint&&s.length>14) throw new Error('Wpisz maksymalnie 14 znaków.')
+    if (/^[+-]?\d+\/[+-]?\d+$/.test(s)) return q(...s.split('/').map(BigInt))
+    if (/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s)) {
+      return q(BigInt(s.replace('.','')),10n**BigInt((s.split('.')[1]||'').length))
+    }
+    throw new Error('Wpisz liczbę, np. −3, 0,5 lub 2/3.')
+  }
+  const seq=(n,fn)=>Array.from({length:n},(_,i)=>fn(i))
+  const grid=(m,n,fn)=>seq(m,i=>seq(n,j=>fn(i,j)))
+  const map=(A,fn)=>A.map((row,i)=>row.map((v,j)=>fn(v,i,j)))
+  const view=(A,hl=[],split)=>mat(map(A,fmt),hl,split)
+  const eye=n=>grid(n,n,(i,j)=>i===j?one:zero)
+  const col=(A,j)=>A.map(r=>r[j])
+  const transpose=A=>A[0].map((_,j)=>col(A,j))
+  const product=(a,b)=>a.map((v,i)=>mul(v,b[i])).reduce(add,zero)
+  const times=(A,B)=>grid(A.length,B[0].length,(i,j)=>product(A[i],col(B,j)))
+  const wi=i=>'W<sub>'+(i+1)+'</sub>', xi=i=>'x<sub>'+(i+1)+'</sub>'
+  const ij=(i,j)=>'<sub>'+(i+1)+(j+1)+'</sub>'
+  // Wybieramy pivot wyłącznie w bloku współczynników, nawet dla [A | I].
+  function eliminate(A,n,back=false,record=()=>{}) {
+    const M=A.map(r=>r.slice()), piv=[]
+    let swaps=0
+    const emit=(msg,r)=>record(msg,view(M,M[r].map((_,j)=>[r,j]),M[0].length>n?n:undefined))
+    function clear(i,k,j) {
+      if (!nz(M[i][j])) return
+      const f=div(M[i][j],M[k][j])
+      M[i]=M[i].map((v,l)=>sub(v,mul(f,M[k][l])))
+      emit(wi(i)+' ← '+wi(i)+' − '+factor(f)+' · '+wi(k),i)
+    }
+    for (let j=0;j<n && piv.length<M.length;j++) {
+      const k=piv.length
+      let i=k
+      while(i<M.length&&!nz(M[i][j])) i++
+      if(i===M.length) continue
+      if(i!==k) {
+        ;[M[k],M[i]]=[M[i],M[k]]
+        swaps++
+        emit(wi(k)+' ↔ '+wi(i)+' · zamiana wierszy',k)
+      }
+      piv.push(j)
+      for (let r=k+1;r<M.length;r++) clear(r,k,j)
+    }
+    if (back) for (let k=piv.length-1;k>=0;k--) {
+      const j=piv[k], p=M[k][j]
+      if(p[0]!==p[1]) {
+        M[k]=M[k].map(v=>div(v,p))
+        emit(wi(k)+' ← '+wi(k)+' / '+factor(p),k)
+      }
+      for(let r=0;r<k;r++) clear(r,k,j)
+    }
+    return {M,piv,swaps}
+  }
+  function det(A,record=()=>{}) {
+    const {M,swaps}=eliminate(A,A.length,false,record)
+    const diagonal=M.map((r,i)=>r[i])
+    const d=diagonal.reduce(mul,swaps%2?neg(one):one)
+    record('Pomnóż elementy na przekątnej. Każda zamiana wierszy zmienia znak wyznacznika.',
+      eq(swaps?'(−1)<sup>'+swaps+'</sup> · '+diagonal.map(factor).join(' · '):diagonal.map(factor).join(' · '),'=',fmt(d)))
+    return d
+  }
+  function solve(op,A,B,power=2) {
+    const m=A.length, n=A[0].length, steps=[]
+    const step=(title,body)=>steps.push({title,body})
+    const done=(title,body)=>({title,body,steps})
+    if (op==='add'||op==='sub'||op==='mul') {
+      const C=op==='mul'?times(A,B):map(A,(v,i,j)=>(op==='add'?add:sub)(v,B[i][j]))
+      map(C,(v,i,j)=>{
+        const exp=op==='mul'?A[i].map((x,k)=>factor(x)+' · '+factor(B[k][j])).join(' + '):
+          fmt(A[i][j])+(op==='add'?' + ':' − ')+factor(B[i][j])
+        step('Wiersz '+(i+1)+', kolumna '+(j+1),eq('c'+ij(i,j),'=',exp,'=',fmt(v)))
+      })
+      return done('A '+({add:'+',sub:'−',mul:'·'})[op]+' B',eq(view(C)))
+    }
+    if (op==='tr') {
+      const C=transpose(A)
+      A.forEach((row,i)=>step('Wiersz '+(i+1)+' przechodzi w kolumnę '+(i+1)+'.',
+        eq(view(A,row.map((_,j)=>[i,j])),'→',view(C,row.map((_,j)=>[j,i])))))
+      return done('Aᵀ',eq(view(C)))
+    }
+    if (op==='pow') {
+      let C=eye(n)
+      step('Zaczynamy od macierzy jednostkowej.',eq('A⁰','=',view(C)))
+      for(let i=1;i<=power;i++){
+        const prev=C
+        C=times(C,A)
+        step('A<sup>'+i+'</sup> = A<sup>'+(i-1)+'</sup> · A',eq(view(prev),'·',view(A),'=',view(C)))
+      }
+      return done('A<sup>'+power+'</sup>',eq(view(C)))
+    }
+    if(op==='det') {
+      step('Doprowadź macierz do postaci górnej trójkątnej.',eq(view(A)))
+      const d=det(A,step)
+      return done('Wyznacznik',eq('det A','=',fmt(d)))
+    }
+    if(op==='rank') {
+      step('Sprowadź macierz do postaci schodkowej.',eq(view(A)))
+      const {M,piv}=eliminate(A,n,false,step)
+      step('Policz niezerowe wiersze. W każdym zaznaczono pierwszy niezerowy element.',eq(view(M,piv.map((j,i)=>[i,j]))))
+      return done('Rząd macierzy',eq('r(A)','=',String(piv.length)))
+    }
+    if(op==='cramer') {
+      step('Oblicz wyznacznik macierzy współczynników.',eq(view(A)))
+      const d=det(A,step)
+      if(!nz(d)) return done('det A = 0','Reguła Cramera nie pozwala rozwiązać tego układu. Wybierz metodę Gaussa, żeby sprawdzić liczbę rozwiązań.')
+      const X=seq(n,j=>{
+        const C=map(A,(v,i,k)=>k===j?B[i][0]:v)
+        const dj=det(C)
+        step('Wstaw b do kolumny '+(j+1)+'. Oblicz wyznacznik nowej macierzy.',eq('A<sub>'+(j+1)+'</sub>','=',view(C,A.map((_,i)=>[i,j])),'→','det = '+fmt(dj)))
+        const v=div(dj,d)
+        step('Podziel przez det A.',eq(xi(j),'=',factor(dj)+' / '+factor(d),'=',fmt(v)))
+        return [v]
+      })
+      return done('Jedno rozwiązanie',eq('x','=',view(X)))
+    }
+    const inv=op==='inv', R=inv?eye(n):B, ext=A.map((row,i)=>row.concat(R[i]))
+    step(inv?'Dopisz macierz jednostkową po prawej stronie.':'Zapisz układ w postaci macierzy rozszerzonej.',eq(view(ext,[],n)))
+    const {M,piv}=eliminate(ext,n,true,step)
+    const r=piv.length
+    if(inv) {
+      if (r<n) return done('Brak macierzy odwrotnej','Rząd macierzy wynosi '+r+' i jest mniejszy od '+n+'. Wyznacznik jest równy zero.')
+      const C=M.map(row=>row.slice(n))
+      step('Lewy blok jest już macierzą jednostkową. Odczytaj prawy blok.',eq(view(M,[],n)))
+      step('Sprawdź mnożeniem.',eq('A · A⁻¹','=',view(times(A,C))))
+      return done('A⁻¹',eq(view(C)))
+    }
+    const bad=M.findIndex(row=>!row.slice(0,n).some(nz)&&nz(row[n]))
+    step('Porównaj rzędy obu macierzy z liczbą niewiadomych.',eq('r(A) = '+r,'r([A | b]) = '+(r+Number(bad>=0)),'n = '+n))
+    if(bad>=0) return done('Układ sprzeczny','Wiersz '+(bad+1)+' oznacza 0 = '+fmt(M[bad][n])+'. Żaden wektor nie spełnia tego równania.')
+    if(r===n) {
+      const X=M.slice(0,n).map(row=>[row[n]])
+      step('Sprawdź, czy po podstawieniu otrzymasz b.',eq('A · x','=',view(times(A,X)),'=',view(B)))
+      return done('Jedno rozwiązanie',eq('x','=',view(X)))
+    }
+    const free=seq(n,j=>j).filter(j=>!piv.includes(j))
+    const rowExpr=seq(n,j=>{
+      const i=piv.indexOf(j)
+      if(i===-1) return eq(xi(j)+' ∈ ℝ')
+      let expr=fmt(M[i][n])
+      for(const k of free) {
+        const c=M[i][k]
+        if(nz(c)) expr+=(c[0]>0n?' − ':' + ')+fmt(c[0]>0n?c:neg(c))+' · '+xi(k)
+      }
+      return eq(xi(j)+' = '+expr)
+    })
+    step('Wybierz dowolne wartości zmiennych swobodnych. Pozostałe wartości wynikają z wierszy macierzy.',eq(free.map(xi).join(', ')+' ∈ ℝ'))
+    return done('Nieskończenie wiele rozwiązań',rowExpr.join(''))
+  }
+  // Tablica do samodzielnej eliminacji. Nie zmieniamy macierzy wejściowej.
+  function board(host,history){
+    const current=history.at(-1),T=current.T
+    const l=T.length,n=T[0].length-1
+    function suggest(){
+      const pivots=[]
+      for(let j=0;j<n&&pivots.length<l;j++){
+        const i=pivots.length
+        if(!nz(T[i][j])){
+          const target=T.findIndex((r,k)=>k>i&&nz(r[j]))
+          if(target>=0)return ['swap',i,target,one,'Zamień wiersze, żeby na miejscu pivota znalazła się liczba różna od zera.']
+          continue
+        }
+        pivots.push(j)
+        for(let r=i+1;r<l;r++)if(nz(T[r][j]))return ['add',r,i,neg(div(T[r][j],T[i][j])),'Wyzeruj element w kolumnie '+(j+1)+' pod pivotem.']
+      }
+      for(let i=pivots.length-1;i>=0;i--){
+        const j=pivots[i],v=T[i][j]
+        if(v[0]!==v[1])return ['scale',i,0,div(one,v),'Podziel cały wiersz przez pivot, żeby otrzymać jedynkę.']
+        for(let r=0;r<i;r++)if(nz(T[r][j]))return ['add',r,i,neg(T[r][j]),'Wyzeruj element nad jedynką w kolumnie '+(j+1)+'.']
+      }
+    }
+    const next=suggest()
+    const rows=Object.fromEntries(seq(l,i=>[i,'W'+(i+1)]))
+    const actions=l>1?{add:'Dodaj wielokrotność',scale:'Pomnóż wiersz',swap:'Zamień wiersze'}:{scale:'Pomnóż wiersz'}
+    const highlight=current.changed===undefined?[]:T[current.changed].map((_,j)=>[current.changed,j])
+    const plan=(kind,i,j,f)=>wi(i)+(kind==='swap'?' ↔ '+wi(j):' ← '+(kind==='scale'?factor(f)+' · '+wi(i):wi(i)+(f[0]<0n?' − '+factor(neg(f)):' + '+factor(f))+' · '+wi(j)))
+    host.innerHTML='<div class="panel board"><span class="label">Tablica · Krok '+(history.length-1)+'</span><h2>'+current.label+'</h2>'+
+      '<div class="calc-sum">'+eq(view(T,highlight,n))+'</div>'+
+      (next?'<form><div class="calc-pickers">'+picker('act','Operacja',actions,l>1?'add':'scale')+
+      picker('to','Zmień',rows,Math.min(1,l-1))+'<label>Mnożnik<input type="text" maxlength="14" value="−1" aria-label="Mnożnik"></label>'+
+      picker('from','Użyj',rows,0)+'</div><div class="board-preview"></div><div class="calc-actions"><button type="submit" class="primary">Wykonaj krok</button><button type="button" class="suggest">Podpowiedz krok</button></div><p role="status"></p></form>':'<b>Gotowe! Wszystkie kolumny z pivotami są uporządkowane.</b><div class="final"></div>')+
+      '<div class="calc-actions"><button class="undo" '+(history.length<2?'disabled':'')+'>Cofnij</button><button class="again">Od początku</button></div>'+
+      (history.length>1?'<details><summary>Historia działań</summary><ol>'+history.slice(1).map(s=>'<li>'+s.label+'</li>').join('')+'</ol></details>':'')+'</div>'
+    const find=s=>host.querySelector(s)
+    const update=()=>{board(host,history);host.scrollIntoView({block:'start'})}
+    find('.undo').onclick=()=>{if(history.length>1)history.pop();update()}
+    find('.again').onclick=()=>{history.splice(1);update()}
+    if(!next){
+      const sol=solve('gauss',T.map(r=>r.slice(0,n)),T.map(r=>[r[n]]))
+      find('.final').innerHTML='<h3>'+sol.title+'</h3>'+sol.body
+      return
+    }
+    const [act,to,from]=host.querySelectorAll('select'),coeff=find('input'),note=find('[role=status]'),preview=find('.board-preview')
+    function values(){
+      const kind=act.value,i=+to.value,j=+from.value,f=kind==='swap'?one:read(coeff.value,coeff.value===fmt(next[3]))
+      if(kind!=='scale'&&i===j)throw new Error('Wybierz dwa różne wiersze.')
+      if(kind!=='swap'&&!nz(f))throw new Error('Użyj mnożnika różnego od zera.')
+      return [kind,i,j,f]
+    }
+    function refresh(){
+      note.textContent=''
+      coeff.parentElement.hidden=act.value==='swap'
+      from.parentElement.hidden=act.value==='scale'
+      try{preview.innerHTML=plan(...values())}catch(e){preview.textContent=e.message}
+    }
+    find('form').oninput=refresh
+    find('.suggest').onclick=()=>{
+      const [kind,i,j,f,why]=next
+      act.value=kind;to.value=i;from.value=j;coeff.value=fmt(f)
+      refresh();note.textContent=why+' Sprawdź propozycję i wybierz „Wykonaj krok”.'
+    }
+    find('form').onsubmit=e=>{
+      e.preventDefault()
+      try{
+        const [kind,i,j,f]=values()
+        const N=T.slice()
+        if(kind==='swap')[N[i],N[j]]=[N[j],N[i]]
+        else N[i]=T[i].map((v,k)=>kind==='scale'?mul(v,f):add(v,mul(f,T[j][k])))
+        if(N.some(r=>r.some(x=>fmt(x).length>120)))throw new Error('Liczby stały się zbyt długie. Cofnij krok lub wybierz prostszy mnożnik.')
+        if(N.every((r,a)=>r.every((v,b)=>!nz(sub(v,T[a][b])))))throw new Error('Ten krok niczego nie zmienia. Wybierz inny.')
+        history.push({T:N,label:plan(kind,i,j,f),changed:i})
+        update()
+      }catch(error){note.textContent=error.message}
+    }
+    refresh()
+  }
+  const ops={
+    mul:'Mnożenie A · B',add:'Dodawanie A + B',sub:'Odejmowanie A − B',
+    tr:'Transpozycja Aᵀ',pow:'Potęgowanie Aⁿ',det:'Wyznacznik det A',rank:'Rząd macierzy',
+    inv:'Macierz odwrotna A⁻¹',gauss:'Układ Ax = b · Gauss',cramer:'Układ Ax = b · Cramer'
+  }
+  const sample=()=>manual?{
+    A:[[1,1,1,0],[2,3,1,1],[1,-1,2,0],[0,2,1,-1]].map(row=>row.map(String)),
+    b:[['6'],['11'],['5'],['3']]
+  }:({
+    A:[[2,1,-1,0],[-3,-1,2,1],[-2,1,2,0],[1,2,0,1]].map(row=>row.map(String)),
+    B:[[1,0,2,1],[0,2,-1,0],[-1,1,1,1],[0,1,2,3]].map(row=>row.map(String)),
+    b:[['8'],['-11'],['-3'],['2']]
+  })
+  let data=sample(),op='mul',m=2,n=2,p=2,power=2,answer=null
+  let initial=data
+  if(manual){op='gauss';m=n=3}
+  const picker=(id,label,options,selected)=>'<label>'+label+'<select data-calc="'+id+'">'+
+    Object.entries(options).map(([v,s])=>'<option value="'+v+'"'+(String(selected)===v?' selected':'')+'>'+s+'</option>').join('')+'</select></label>'
+  const dims={1:1,2:2,3:3,4:4}
+  return function renderCalc(root) {
+    const find=s=>root.querySelector(s)
+    const square=['det','inv','pow','cramer'].includes(op)
+    const cols=square?m:n
+    const arrays=[['A',m,cols]]
+    if (['add','sub','mul'].includes(op)) arrays.push(op==='mul'?['B',cols,p]:['B',m,cols])
+    if (['gauss','cramer'].includes(op)) arrays.push(['b',m,1])
+    function editor([name,r,c]) {
+      return '<div class="calc-editor"><b>'+name+'</b> '+r+' × '+c+
+      '<div class="calc-grid" style="--cols:'+c+'">'+grid(r,c,(i,j)=>
+        '<input type="text" autocomplete="off" spellcheck="false" aria-label="'+name+', wiersz '+(i+1)+', kolumna '+(j+1)+'" data-k="'+name+'" data-i="'+i+'" data-j="'+j+'">').flat().join('')+'</div></div>'
+    }
+    function output(){
+      const result=find('.calc-out')
+      result.hidden=!answer
+      if(manual&&answer){board(result,answer);return}
+      result.innerHTML=answer?
+        '<div class="panel calc-answer"><h2>'+answer.title+'</h2><div>'+answer.body+'</div></div>'+
+        '<div class="panel calc-work"><h2>Obliczenia krok po kroku</h2><ol>'+
+        answer.steps.map(s=>'<li><div>'+s.title+'</div><div class="calc-sum">'+s.body+'</div></li>').join('')+'</ol></div>':''
+    }
+    root.innerHTML='<div class="calc-app"><form class="panel">'+
+      '<div class="calc-pickers">'+(manual?'':picker('op','Działanie',ops,op))+picker('m',square?'Stopień A':'Wiersze A',dims,m)+
+      (square?'':picker('n','Kolumny A',dims,n))+(op==='mul'?picker('p','Kolumny B',dims,p):'')+
+      (op==='pow'?picker('power','Wykładnik',{0:0,...dims,5:5,6:6},power):'')+'</div>'+
+      '<div class="calc-editors">'+arrays.map(editor).join('')+'</div>'+
+      '<p>Wpisz liczbę całkowitą, dziesiętną lub ułamek, np. −2, 0,5 lub 3/4.</p>'+
+      '<div class="calc-msg" role="alert"></div><div class="calc-actions">'+
+      '<button class="primary" type="submit">'+(manual?'Zacznij od tych liczb':'Oblicz')+'</button><button type="button" class="calc-random">Losuj liczby</button><button type="button" class="calc-sample">Przykład</button></div>'+
+      '</form><div class="calc-out" aria-live="polite"></div></div>'
+    const form=find('.calc-app form')
+    const inputs=[...form.querySelectorAll('input')]
+    const msg=find('.calc-msg')
+    for(const input of inputs){
+      const {k,i,j}=input.dataset
+      input.value=data[k][i][j]
+      input.onfocus=()=>input.select()
+      input.oninput=()=>{
+        initial=null
+        data[k][i][j]=input.value
+        input.removeAttribute('aria-invalid')
+        msg.textContent=''
+        if(answer){answer=null;output()}
+      }
+    }
+    for(const select of form.querySelectorAll('select')) select.onchange=()=>{
+      const key=select.dataset.calc,v=select.value
+      if(key==='op'){
+        if(square) n=m
+        op=v
+      }
+      if(key==='m') m=+v
+      if(key==='n') n=+v
+      if(key==='p') p=+v
+      if(key==='power') power=+v
+      answer=null
+      renderCalc(root)
+      find('[data-calc="'+key+'"]').focus({preventScroll:true})
+    }
+    find('.calc-sample').onclick=()=>{
+      data=sample(); initial=data; m=n=p=3; power=2; answer=null
+      renderCalc(root)
+    }
+    find('.calc-random').onclick=()=>{
+      initial=null
+      for(const field of inputs){
+        const {k,i,j}=field.dataset
+        data[k][i][j]=String(Math.floor(Math.random()*11)-5)
+      }
+      answer=null
+      renderCalc(root)
+    }
+    form.onsubmit=e=>{
+      e.preventDefault()
+      msg.textContent=''
+      for(const input of inputs){
+        try{read(input.value)}
+        catch(error){
+          input.setAttribute('aria-invalid','true')
+          msg.textContent=input.getAttribute('aria-label')+'. '+error.message
+          input.focus()
+          return
+        }
+      }
+      const values=arrays.map(([k,r,c])=>grid(r,c,(i,j)=>read(data[k][i][j])))
+      answer=manual?[{T:values[0].map((r,i)=>r.concat(values[1][i])),label:'Macierz rozszerzona'}]:solve(op,values[0],values[1],power)
+      output()
+      find('.calc-out').scrollIntoView({block:'start'})
+    }
+    if(manual&&!answer&&data===initial&&m===3&&n===3){
+      answer=[{T:data.A.slice(0,3).map((r,i)=>r.slice(0,3).concat(data.b[i]).map(x=>read(x))),label:'Macierz rozszerzona'}]
+      output()
+    }
+    else output()
+  }
+}
+const renderCalc=createCalculator(),renderBoard=createCalculator(true)
+
+;
+
+// app.js
+// Nawigacja kursu i stan lokalny.
+const pages={
+ kurs:['Kurs','book'],kalkulator:['Kalkulator','calc'],trening:['Trening','target'],egzamin:['Egzamin','exam'],wzory:['Wzory','notes']
+}
+const models=[
+ ['macierze','Mnożenie macierzy w 3D','Zmień kolejność obrotu i skalowania. Porównaj położenie punktu P.','mnozenie'],
+ ['gauss','Gauss w 3D','Zobacz, dlaczego podczas eliminacji wspólny punkt płaszczyzn pozostaje na miejscu.','eliminacja'],
+ ['wyznacznik','Wyznacznik w 3D','Obserwuj, jak zmienia się objętość sześcianu po przekształceniu.','det2']
+]
+models.forEach(([id,name,intro,pair],video)=>lessons.push({id,name,intro,pair,video,steps:steps[video],questions:quiz[video]}))
+const groups=[
+ ['Podstawy i działania','grid','podstawy rodzaje dzialania transpozycja mnozenie potegi','#62edcf'],
+ ['Wyznaczniki i odwrotność','det','det2 sarrus wlasnosci laplace odwrotna dolaczona','#a4baff'],
+ ['Układy równań','rows','eliminacja rzad kronecker cramer jordan rownania','#ffb883'],
+ ['Bazy i wartości własne','chart','jednorodne baza zmiana wlasne diagonalizacja','#cfabff'],
+ ['Modele 3D','cube','macierze gauss wyznacznik','#6bd6ff']
+].map(([name,sym,ids,col],i)=>({name,sym,col,ids:ids.split(' '),url:'modul-'+(i+1)}))
+const findLesson=id=>lessons.find(l=>l.id===id)
+const all=groups.flatMap(g=>g.ids)
+const total=all.length
+const storageKey='algebra3d-progress-1'
+let progress={},local=true,last='',activeGroup=0,stopScene=()=>{}
+try {
+ const data=JSON.parse(localStorage.getItem(storageKey)||'{}')
+ for(const id of all)if(Number.isInteger(data[id])&&data[id]>0&&data[id]<=3)progress[id]=data[id]
+ if(all.includes(data.last))last=data.last
+} catch {local=false}
+const count=(ids=all)=>ids.filter(id=>progress[id]===3).length
+const resume=()=>last&&progress[last]!==3?last:all.find(id=>progress[id]!==3)||all[0]
+const fmt=n=>String(n).padStart(2,'0')
+function updateProgress(){
+ $('#progress').innerHTML=`<span class="ring" style="--pct:${count()/total*360}deg"></span><span>${count()} <span class="faint">/ ${total} lekcji</span></span>`
+ $('#progress').ariaLabel='Twój postęp, ukończone lekcje '+count()+' z '+total
+}
+function save(){
+ try{localStorage.setItem(storageKey,JSON.stringify({...progress,last}))}catch{local=false}
+ updateProgress()
+}
+$('nav').innerHTML=Object.entries(pages).map(([id,[label,sym]])=>`<a href="#${id}">${icon(sym)}${label}</a>`).join('')
+$('#progress').onclick=()=>{
+ const box=$('#stats')
+ box.innerHTML=`<div class="flex between"><h2 id="statsTitle">Twój postęp</h2><button class="light" aria-label="Zamknij" id="dismiss">${icon('close')}</button></div>
+ <p>${count()} z ${total} lekcji ukończonych. Odpowiedz poprawnie na trzy pytania po lekcji, aby ją zaliczyć.</p>`+
+ groups.map(g=>`<a href="#${g.url}">${g.name}<b>${count(g.ids)} / ${g.ids.length}</b></a>`).join('')+
+ `<p class="hint">${local?'Wyniki quizów zapisują się tylko w tej przeglądarce.':'Zapis w przeglądarce jest niedostępny. Wyniki pozostaną do odświeżenia strony.'}</p>`
+ $('#dismiss').onclick=()=>box.close()
+ box.querySelectorAll('a').forEach(a=>a.onclick=()=>box.close())
+ box.showModal()
+}
+updateProgress()
+const normalize=s=>s.toLowerCase().replaceAll('ł','l').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[ ×x]/g,'')
+function home(selected){
+ if(selected>=0)activeGroup=selected
+ const id=resume()
+ main.innerHTML=`<section class="hero">
+  <div class="copy">
+   <div class="eyebrow">Algebra liniowa</div>
+   <h1>Macierze<span>.</span></h1>
+   <p>Od pierwszego wiersza do eliminacji Gaussa. Zobacz obliczenia krok po kroku i sprawdź się w zadaniach.</p>
+   <div class="flex"><a class="btn primary" href="#${id}">${count()===total?'Powtórz kurs':last?'Kontynuuj naukę':'Zacznij kurs'} ${icon('right')}</a>
+   <a class="btn" href="#modul-5">${icon('cube')}Modele 3D</a></div>
+  </div>
+  <div class="scene"><canvas id="cube" tabindex="0" aria-label="Model z 27 sześcianów. Obróć go strzałkami lub przeciągnij."></canvas><div>${icon('rotate',20)} Przeciągnij, aby obrócić</div></div>
+ </section>
+ <section id="plan"><div class="flex between planhead"><h2>Plan kursu</h2>
+ <label class="search">${icon('search')}<input id="filter" type="search" placeholder="Szukaj lekcji…" aria-label="Szukaj lekcji"></label></div>
+ <div class="course"><aside id="groups"></aside><div id="list"></div></div>
+ </section>`
+ initCube($('#cube'))
+ const input=$('#filter')
+ function refresh(){
+  const q=normalize(input.value.trim())
+  $('#groups').innerHTML=groups.map((g,i)=>`<a href="#${g.url}" style="--co:${g.col}" aria-current="${!q&&i===activeGroup}">${icon(g.sym,21)}<span>${g.name}</span><small>${g.ids.length}</small></a>`).join('')
+  const ids=q?all.filter(id=>{const l=findLesson(id);return normalize([l.name,l.intro,l.rule||'',l.tip||'',l.id,...l.steps.map(s=>Array.isArray(s)?s[0]:s),l.video!==undefined?'3D':''].join(' ')).includes(q)}):groups[activeGroup].ids
+  $('#list').innerHTML=ids.map(id=>{
+   const l=findLesson(id)
+   return `<a class="item" href="#${id}"><span class="num ${progress[id]===3?'passed':''}">${progress[id]===3?icon('check'):fmt(all.indexOf(id)+1)}</span>
+    <div><h3>${l.name}</h3><span>${l.steps.length} ${l.steps.length<5?'kroki':'kroków'} <i>·</i> ${progress[id]===3?'Ukończono':progress[id]?'Quiz '+progress[id]+'/3':'3 pytania'}</span></div>${icon('next')}</a>`
+  }).join('')||'<p class="empty">Nie ma takiej lekcji. Spróbuj wpisać „Gauss”, „rząd” lub „baza”.</p>'
+ }
+ input.oninput=refresh
+ refresh()
+ if(selected>=0)$('#plan').scrollIntoView()
+}
+function mountQuiz(l,idx=0){
+ const box=$('#quick'),[q,answers,correct,why]=l.questions[idx]
+ box.innerHTML=`<div class="flex between"><span class="label">Sprawdź się &nbsp; / &nbsp; ${idx+1} z 3</span>${progress[l.id]===3?'<span class="success">✓ Lekcja zaliczona</span>':''}</div>
+ <div class="question">${q}</div>
+ <div class="options">${answers.map((answer,i)=>`<button><small>${'ABC'[i]}</small>${answer}</button>`).join('')}</div>
+ <div id="feedback" role="status"></div><div id="continue"></div>`
+ const buttons=box.querySelectorAll('.options button')
+ buttons.forEach((b,i)=>b.onclick=()=>{
+  stopScene()
+  const ok=i===correct
+  b.disabled=true;b.classList.add(ok?'good':'wrong')
+  $('#feedback').innerHTML=`<span class="${ok?'success':'caution'}">${ok?'Dobrze!':'Spróbuj jeszcze raz.'}</span> ${why}`
+  if(!ok)return
+  buttons.forEach(btn=>btn.disabled=true)
+  progress[l.id]=Math.max(progress[l.id]||0,idx+1)
+  save()
+  $('#continue').innerHTML=idx===2?' <b>✓ Wszystkie odpowiedzi poprawne</b> <button>Powtórz quiz</button>':'<button class="primary">Kolejne pytanie '+icon('right')+'</button>'
+  $('#continue button').onclick=()=>{mountQuiz(l,(idx+1)%3);box.scrollIntoView({block:'nearest'});box.querySelector('button').focus({preventScroll:true})}
+ })
+}
+function showLesson(l){
+ const {id}=l
+ const i=all.indexOf(id),next=all[i+1]
+ activeGroup=groups.findIndex(g=>g.ids.includes(id))
+ const g=groups[activeGroup]
+ last=id;save()
+ const partner=l.pair||models.find(m=>m[3]===id)?.[0]
+ main.innerHTML=`<div class="flex between crumbs"><a href="#${g.url}">${icon('left')}Plan kursu</a><button class="light" id="share">${icon('link')}Kopiuj link do lekcji</button></div>
+ <div class="label">${g.name} &nbsp; / &nbsp; Lekcja ${fmt(i+1)}</div>
+ <h1>${l.name}</h1><p class="intro">${l.intro}</p>
+ <section id="example"></section>
+ <div class="flex links">${['gauss','eliminacja','rzad','kronecker','jordan'].includes(id)?'<a class="btn" href="#tablica">Tablica Gaussa</a>':''}${partner?`<a class="btn" href="#${partner}">${icon(l.pair?'book':'cube')}${findLesson(partner).name}</a>`:''}<a class="btn" data-topic="${trainingIds[id]??''}" href="#trening">${icon('target')}Trening</a><button id="toQuiz" class="light">Przejdź do quizu ↓</button></div>
+ <section id="quick" class="panel"></section>
+ <div class="flex between lessonfoot"><a class="back" href="#${all[i-1]||'kurs'}">${icon('left')}${i?'Poprzednia lekcja':'Plan kursu'}</a><a class="btn primary" href="#${next||'egzamin'}">${next?findLesson(next).name:'Próbny egzamin'} ${icon('right')}</a></div>`
+ const btn=$('#share')
+ if(location.protocol==='file:')btn.hidden=true
+ btn.onclick=async()=>{
+  const url=location.origin+location.pathname+'#'+id
+  try{await navigator.clipboard.writeText(url);btn.innerHTML=icon('check')+'Skopiowano';setTimeout(()=>btn.innerHTML=icon('link')+'Kopiuj link do lekcji',1800)}
+  catch{prompt('Skopiuj adres lekcji',url)}
+ }
+ $('#toQuiz').onclick=()=>{stopScene();$('#quick').scrollIntoView()}
+ if(l.video!==undefined)stopScene=mountVideo($('#example'),l.video)
+ else{
+  $('#example').innerHTML=`<div class="rule">${l.rule}</div><div class="demo"><aside id="stages">${l.steps.map(([name],j)=>`<button><small>${j+1}</small>${name}</button>`).join('')}</aside><article class="panel"></article></div>
+  <div class="tip">${icon('tip',22)}<span>${l.tip}</span></div>`
+  const select=j=>{
+   const [heading,text,visual]=l.steps[j],end=j===l.steps.length-1
+   $('#example article').innerHTML=`<div aria-live="polite"><div class="label">Krok ${j+1} z ${l.steps.length}</div><h2>${heading}</h2><p>${text}</p><div class="visual">${visual}</div></div>
+   <div class="flex between flow"><button ${!j?'disabled':''} id="prev" aria-label="Poprzedni krok">${icon('left')}</button>
+   <button id="forward" class="primary">${end?'Sprawdź się':'Następny krok'} ${icon('right')}</button></div>`
+   const move=k=>{select(k);$('article').scrollIntoView({block:'nearest'});$('#forward').focus({preventScroll:true})}
+   $('#prev').onclick=()=>move(j-1)
+   $('#forward').onclick=()=>end?$('#toQuiz').click():move(j+1)
+   document.querySelectorAll('#stages button').forEach((b,n)=>{b.setAttribute('aria-current',n===j);b.onclick=()=>select(n)})
+  }
+  select(0)
+ }
+ mountQuiz(l,(progress[id]||0)%3)
+}
+
+// Karta powtórkowa do wydruku.
+const sheet=[
+ ['Działania',[
+  ['podstawy','Macierz m × n ma m wierszy i n kolumn. aᵢⱼ leży w wierszu i oraz kolumnie j.'],
+  ['dzialania','(A ± B)ᵢⱼ = aᵢⱼ ± bᵢⱼ przy zgodnych wymiarach. (kA)ᵢⱼ = k · aᵢⱼ.'],
+  ['mnozenie','A (m × n) · B (n × p) → C (m × p). cᵢⱼ = ∑<sub>k=1</sub><sup>n</sup> aᵢₖ bₖⱼ. Na ogół AB ≠ BA.'],
+  ['rodzaje','AI = IA = A dla zgodnych rozmiarów I. Dla A symetrycznej Aᵀ = A.'],
+  ['transpozycja','(Aᵀ)ᵀ = A, (A + B)ᵀ = Aᵀ + Bᵀ, (AB)ᵀ = BᵀAᵀ.'],
+  ['potegi','Dla A kwadratowej A⁰ = I, A² = AA, AⁿAᵐ = Aⁿ⁺ᵐ dla n, m ≥ 0 całkowitych.']
+ ]],
+ ['Wyznaczniki',[
+  ['det2','Wiersze (a, b), (c, d) dają det A = ad − bc.'],
+  ['sarrus','Tylko dla 3 × 3. Dopisz pierwsze dwie kolumny. Dodaj trzy iloczyny ↘ i odejmij trzy iloczyny ↗.'],
+  ['laplace','Mᵢⱼ to wyznacznik po skreśleniu wiersza i oraz kolumny j. Cᵢⱼ = (−1)<sup>i+j</sup>Mᵢⱼ. W ustalonym wierszu i mamy det A = ∑ⱼ aᵢⱼCᵢⱼ.'],
+  ['wlasnosci','det Aᵀ = det A, det(AB) = det A · det B, det(kA) = kⁿdet A dla n × n. Dla macierzy trójkątnej pomnóż elementy przekątnej.'],
+  ['wlasnosci','Zamiana wierszy zmienia znak. Pomnożenie wiersza przez k mnoży det przez k. Dodanie wielokrotności innego wiersza zachowuje det.'],
+  ['wyznacznik','Przekształcenie mnoży objętość przez |det A|. Gdy det A < 0, odwraca orientację.']
+ ]],
+ ['Macierz odwrotna',[
+  ['odwrotna','Kwadratowa A ma odwrotność ⇔ det A ≠ 0 ⇔ r(A) = n. Dla wierszy (a, b), (c, d) zapisz (d, −b), (−c, a) i podziel przez ad − bc.'],
+  ['dolaczona','A⁻¹ = Cᵀ / det A, gdzie C to macierz dopełnień algebraicznych. det(A⁻¹) = 1 / det A.'],
+  ['jordan','Wykonuj te same operacje na całych wierszach [A | I] aż do [I | A⁻¹]. Sprawdź AA⁻¹ = I.'],
+  ['rownania','AX = B ⇒ X = A⁻¹B. XA = B ⇒ X = BA⁻¹. Pamiętaj, że (AB)⁻¹ = B⁻¹A⁻¹ dla odwracalnych A oraz B.']
+ ]],
+ ['Układy równań',[
+  ['eliminacja','Dla [A | b] zamień wiersze, jeśli na miejscu pivota jest zero i niżej jest niezerowy element. Wyzeruj liczby pod pivotem. Podstawiaj od końca.'],
+  ['rzad','Rząd to liczba niezerowych wierszy po sprowadzeniu do postaci schodkowej.'],
+  ['kronecker','Niech r = r(A), s = r([A | b]), n = liczba niewiadomych. r < s ⇒ brak rozwiązań. r = s = n ⇒ jedno. r = s < n ⇒ nieskończenie wiele, n − r parametrów.'],
+  ['cramer','Dla kwadratowej A o det A ≠ 0 mamy xᵢ = det Aᵢ / det A. W Aᵢ zastąp i-tą kolumnę macierzy A wektorem b.']
+ ]],
+ ['Bazy i wartości własne',[
+  ['jednorodne','ker A = {x ∶ Ax = 0}. dim ker A = n − r(A), gdzie n to liczba kolumn.'],
+  ['baza','dim Im A = r(A). Weź kolumny oryginalnej macierzy odpowiadające pivotom.'],
+  ['zmiana','Dla bazy B zapisanej w kolumnach P mamy v = P[v]ᴮ oraz [v]ᴮ = P⁻¹v.'],
+  ['wlasne','Rozwiąż det(A − λI) = 0, następnie (A − λI)v = 0 przy v ≠ 0.'],
+  ['diagonalizacja','Jeśli kolumny P to baza wektorów własnych, D ma odpowiednie wartości własne na przekątnej. A = PDP⁻¹ i Aⁿ = PDⁿP⁻¹.']
+ ]]
+]
+function formulas(){
+ main.innerHTML=`<div class="flex between tools"><h1>Karta wzorów</h1><button id="print" class="primary">${icon('print')}Drukuj / PDF</button></div><p class="intro">Kliknij nazwę, żeby przejść do przykładu. Wszystkie obliczenia w kursie wykonujemy na liczbach rzeczywistych.</p>
+ <div class="sheet">${sheet.map(([title,items])=>`<section class="panel"><h2>${title}</h2>${items.map(([id,text])=>`<div><a href="#${id}">${findLesson(id).name}</a><p>${text}</p></div>`).join('')}</section>`).join('')}</div>`
+ $('#print').onclick=()=>window.print()
+}
+const trainingIds={podstawy:0,dzialania:1,transpozycja:4,mnozenie:5,macierze:5,potegi:6,det2:7,sarrus:8,odwrotna:9,rzad:10,cramer:11,eliminacja:12,gauss:12}
+function route(){
+ if(location.hash==='#content'){main.focus();return}
+ stopScene();stopScene=()=>{}
+ const id=location.hash.slice(1),group=groups.findIndex(g=>g.url===id)
+ const l=findLesson(id)
+ const page=id==='tablica'?'kalkulator':Object.hasOwn(pages,id)?id:'kurs'
+ document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.hash==='#'+page?'page':'false'))
+ document.title=(id==='tablica'?'Tablica Gaussa':l?l.name:page==='kurs'?'Macierze':pages[page][0])+' · Algebra w 3D'
+ main.className='wrap '+(l?'lesson':page)
+ main.replaceChildren()
+ main.focus({preventScroll:true})
+ if(l)showLesson(l)
+ else if(page==='kurs')home(group)
+ else if(page==='wzory')formulas()
+ else{
+  const desc={tablica:'Rozwiąż układ z animacji lub wpisz własny. Na tablicy wybierasz działanie na wierszach. Możesz je cofnąć albo poprosić o podpowiedź.',kalkulator:'Wybierz działanie i wpisz własne liczby. Możesz użyć ułamków, np. 2/3, oraz przecinka dziesiętnego.',trening:'Wybierz temat, oblicz wynik i porównaj swoje rozwiązanie z objaśnieniem.',egzamin:'10 zadań. Po ostatnim zobaczysz wynik i rozwiązania. Link do zestawu otworzy te same zadania bez Twoich odpowiedzi.'}
+  main.innerHTML=`<h1 class="tools">${id==='tablica'?'Tablica Gaussa':page==='egzamin'?'Próbny egzamin':page==='kalkulator'?'Kalkulator macierzy':'Trening'}</h1><p class="intro">${desc[id]}</p>${page==='kalkulator'?'<div class="flex switch"><a class="btn" aria-current="'+(id==='kalkulator')+'" href="#kalkulator">Kalkulator</a><a class="btn" aria-current="'+(id==='tablica')+'" href="#tablica">Tablica Gaussa</a></div>':''}<section id="workspace"></section>`
+  if(id==='tablica')renderBoard($('#workspace'))
+  else if(page==='kalkulator')renderCalc($('#workspace'))
+  else renderPractice($('#workspace'),page)
+ }
+ if(group<0)scrollTo(0,0)
+}
+document.addEventListener('click',e=>{
+ const a=e.target.closest('a')
+ if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!a.getAttribute('href')?.startsWith('#'))return
+ if(a.dataset.topic)renderPractice.choose(a.dataset.topic)
+ if(a.hash===location.hash){e.preventDefault();route()}
+})
+window.addEventListener('hashchange',route)
+history.scrollRestoration='manual'
+route()
+
+;
+</script>
+</body>
+</html>
