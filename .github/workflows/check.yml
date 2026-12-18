@@ -29,3 +29,8 @@ jobs:
           node --test tests/*.test.cjs
       - name: Course, quizzes, lab controls and responsive layout
         run: python3 tests/browser.py
+      - name: Validate CloudFormation for Frankfurt
+        run: |
+          python3 -m venv "$RUNNER_TEMP/cfn"
+          "$RUNNER_TEMP/cfn/bin/python" -m pip install -q "cfn-lint>=1.44,<2"
+          "$RUNNER_TEMP/cfn/bin/cfn-lint" -r eu-central-1 -t infrastructure/math-foundations.yaml
