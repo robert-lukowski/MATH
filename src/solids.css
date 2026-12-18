@@ -1,0 +1,20 @@
+.solids{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);background:var(--panel);border-radius:18px;border:1px solid var(--line);margin-block:16px;overflow:hidden}
+.solids .solid-stage{background:radial-gradient(ellipse at center,#102e47,#091929);align-self:stretch;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.solids canvas{width:100%;aspect-ratio:680/428;display:block;touch-action:none;cursor:grab}
+.solids canvas:active{cursor:grabbing}
+.solids canvas:focus-visible{outline-offset:-3px}
+.solids .solid-stage>div{display:flex;justify-content:space-between;align-items:center;color:var(--muted);gap:4px;padding:4px 14px;font-size:13px;flex-wrap:wrap}
+.solids .solid-stage button{font-size:13px}
+.solids .solid-side{align-self:center;padding:clamp(15px,2.4vw,27px);min-width:0}
+.solids .solid-side h3{font-size:21px}
+.solids p{font-size:15px}
+.solids .solid-controls>div{display:flex;flex-wrap:wrap;gap:6px;margin-block:8px}
+.solids .solid-controls button{font-size:15px;padding:8px 12px;min-width:42px}
+.solids .solid-controls button[aria-pressed=true]:hover{color:#052322;background:#a0fbe9}
+.solids label{display:block;color:var(--muted);font-size:14px}
+.solids output{color:var(--accent);float:right;font-weight:650}
+.solids input{width:100%;display:block;accent-color:var(--accent);height:40px;padding:0;cursor:pointer}
+.solids .solid-reading{font-variant-numeric:tabular-nums;background:var(--bg);border-radius:12px;padding:14px;margin-top:16px}
+.solids .solid-reading b{display:block;font-size:18px;margin-block:5px}
+.solids .solid-reading p{margin:0}
+@media(max-width:780px){.solids{grid-template-columns:1fr}.solids canvas{max-width:570px;align-self:center}.solids .solid-stage>div{justify-content:center;gap:1px 14px}.solids .solid-stage>div,.solids .solid-stage button{font-size:12px}}

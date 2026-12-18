@@ -1,0 +1,28 @@
+.calc-app{min-width:0}
+.calc-pickers,.calc-actions,.calc-editors{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.calc-pickers{align-items:flex-end}
+.calc-pickers label{display:grid;flex:1;min-width:90px;gap:6px;color:var(--muted);font-size:14px}
+.calc-pickers label:first-child{flex:3;min-width:min(100%,235px)}
+.calc-pickers select,.calc-editor input{background:var(--bg);color:var(--text);border-radius:9px;border:1px solid var(--line);font-size:16px;min-width:0;padding:10px;width:100%}
+.calc-app :is(input,select):focus{outline:2px solid var(--accent)}
+.calc-editors{align-items:flex-start;justify-content:center;gap:20px 6%;margin:24px 0}
+.calc-editor{text-align:center;color:var(--muted);font-variant-numeric:tabular-nums;max-width:100%}
+.calc-editor b{color:var(--accent);margin-right:5px}
+.calc-grid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,70px));gap:7px;margin-top:8px;position:relative;padding:5px 10px}
+.calc-grid::before,.calc-grid::after{position:absolute;content:"";top:0;bottom:0;width:6px;border:2px solid var(--muted)}
+.calc-grid::before{left:0;border-right:none}
+.calc-grid::after{right:0;border-left:none}
+.calc-editor input{text-align:center;padding:11px 1px;cursor:text}
+.calc-app input[aria-invalid=true]{border-color:var(--gold)}
+.calc-app form p{font-size:14px;color:var(--muted)}
+.calc-msg{color:var(--gold);margin:10px 0;font-weight:600}
+.calc-out{scroll-margin-top:85px}
+.calc-out>.panel{margin-top:18px;overflow:auto}
+.calc-out h2{margin:0 0 16px;font-size:22px}
+.calc-answer h2,.calc-work li::marker{color:var(--accent);font-weight:700}
+.calc-work ol{margin:0;padding-left:22px}
+.calc-work li{padding:14px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.calc-sum,.calc-answer>div{overflow:auto;max-width:100%;margin-top:8px}
+.calc-sum>*,.calc-answer>div>*{width:max-content;min-width:100%;overflow-wrap:normal}
+.calc-actions button{flex-grow:1}
+@media(min-width:650px){.calc-actions button{flex:0 0 auto}.calc-work li{padding:18px 4px}}

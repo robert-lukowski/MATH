@@ -1,0 +1,31 @@
+name: Test Math Foundations
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check generated site and CloudFormation
+        run: |
+          python3 build.py --check
+          python3 build.py --dist
+          cmp index.html dist/index.html
+          cmp config.js dist/config.js
+          node --check config.js
+      - name: Offline API and authentication tests
+        run: |
+          python3 -m unittest discover -s tests
+          node --test tests/*.test.cjs
+      - name: Course, quizzes, lab controls and responsive layout
+        run: python3 tests/browser.py

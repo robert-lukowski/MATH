@@ -1,0 +1,498 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Math Foundations - optional user progress and aggregate telemetry for a static HTTPS site.
+Parameters:
+  SiteUrl:
+    Type: String
+    Default: https://robert-lukowski.github.io/MATH/
+    Description: Exact HTTPS URL of the course directory, including its final slash. No query or fragment.
+    MaxLength: 1024
+    AllowedPattern: '^https://[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+(?:/[A-Za-z0-9_~-][A-Za-z0-9._~-]*)*/$'
+  SiteOrigin:
+    Type: String
+    Default: https://robert-lukowski.github.io
+    Description: Same HTTPS hostname without the path or final slash. Used by API Gateway and Lambda.
+    MaxLength: 260
+    AllowedPattern: '^https://[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$'
+
+Resources:
+  Students:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolTier: LITE
+      UsernameAttributes: [email]
+      AutoVerifiedAttributes: [email]
+      UsernameConfiguration:
+        CaseSensitive: false
+      UserAttributeUpdateSettings:
+        AttributesRequireVerificationBeforeUpdate: [email]
+      AdminCreateUserConfig:
+        AllowAdminCreateUserOnly: false
+      AccountRecoverySetting:
+        RecoveryMechanisms:
+          - Name: verified_email
+            Priority: 1
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 12
+          RequireLowercase: true
+          RequireUppercase: true
+          RequireNumbers: true
+          RequireSymbols: true
+      IssuerConfiguration:
+        Type: ORIGINAL
+
+  Admins:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      UserPoolId: !Ref Students
+      GroupName: Admins
+      Description: Read the aggregate progress dashboard
+
+  WebClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      UserPoolId: !Ref Students
+      ClientName: math-foundations-web
+      GenerateSecret: false
+      AllowedOAuthFlowsUserPoolClient: true
+      AllowedOAuthFlows: [code]
+      AllowedOAuthScopes: [openid, email]
+      SupportedIdentityProviders: [COGNITO]
+      CallbackURLs: [!Ref SiteUrl]
+      LogoutURLs: [!Ref SiteUrl]
+      PreventUserExistenceErrors: ENABLED
+      EnableTokenRevocation: true
+      ExplicitAuthFlows: [ALLOW_REFRESH_TOKEN_AUTH]
+      AccessTokenValidity: 60
+      IdTokenValidity: 60
+      RefreshTokenValidity: 1
+      TokenValidityUnits:
+        AccessToken: minutes
+        IdToken: minutes
+        RefreshToken: days
+
+  Login:
+    Type: AWS::Cognito::UserPoolDomain
+    Properties:
+      UserPoolId: !Ref Students
+      ManagedLoginVersion: 1
+      Domain: !Sub
+        - 'mf-${Unique}'
+        - Unique: !Select [2, !Split ['/', !Ref 'AWS::StackId']]
+
+  Records:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: RetainExceptOnCreate
+    UpdateReplacePolicy: Retain
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+        - AttributeName: sk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+        - AttributeName: sk
+          KeyType: RANGE
+      TimeToLiveSpecification:
+        AttributeName: expires
+        Enabled: true
+
+  ServiceLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      RetentionInDays: 7
+
+  ServiceRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: OnlyCourseDataAndLogs
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:PutItem
+                  - dynamodb:UpdateItem
+                  - dynamodb:Query
+                Resource: !GetAtt Records.Arn
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !GetAtt ServiceLogs.Arn
+
+  Service:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.13
+      Handler: index.handler
+      Role: !GetAtt ServiceRole.Arn
+      MemorySize: 128
+      Timeout: 12
+      LoggingConfig:
+        LogGroup: !Ref ServiceLogs
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref Records
+          SITE_ORIGIN: !Ref SiteOrigin
+      Code:
+        ZipFile: |
+          """Math Foundations HTTP API v2. Deploy behind the stack's JWT authorizer."""
+
+          import base64
+          import json
+          import os
+          import re
+          from datetime import datetime, timedelta, timezone
+          from functools import lru_cache
+
+          LESSONS = tuple("""
+          podstawy rodzaje dzialania transpozycja mnozenie potegi
+          det2 sarrus wlasnosci laplace odwrotna dolaczona
+          eliminacja rzad kronecker cramer jordan rownania
+          jednorodne baza zmiana wlasne diagonalizacja macierze gauss wyznacznik
+          """.split())
+          COUNTERS = ("visits", "browsers", "opened", "completed", "exams", "scoreSum")
+          ROUTES = {"GET /progress", "PUT /progress", "GET /stats", "POST /events"}
+
+
+          @lru_cache(maxsize=1)
+          def table():
+              # The Lambda Python runtime supplies boto3. Tests replace this function.
+              import boto3
+              return boto3.resource("dynamodb").Table(os.environ["TABLE_NAME"])
+
+
+          class Rejected(Exception):
+              def __init__(self, status, code):
+                  self.status, self.code = status, code
+
+
+          def reply(status, data):
+              return {"statusCode": status, "body": json.dumps(data, separators=(",", ":")),
+                      "headers": {"content-type": "application/json", "cache-control": "no-store"}}
+
+
+          def unique_keys(pairs):
+              obj = dict(pairs)
+              if len(obj) != len(pairs):
+                  raise ValueError("duplicate key")
+              return obj
+
+
+          def read(event, headers, limit):
+              if headers.get("content-type", "").split(";")[0].strip().lower() != "application/json":
+                  raise Rejected(415, "expected_json")
+              raw = event.get("body")
+              if not isinstance(raw, str):
+                  raise Rejected(400, "invalid_body")
+              if len(raw) > 2 * limit:
+                  raise Rejected(413, "body_too_large")
+              try:
+                  payload = (base64.b64decode(raw, validate=True)
+                             if event.get("isBase64Encoded") else raw.encode())
+                  if len(payload) > limit:
+                      raise Rejected(413, "body_too_large")
+                  obj = json.loads(payload.decode(), object_pairs_hook=unique_keys)
+                  if isinstance(obj, dict):
+                      return obj
+              except (ValueError, RecursionError):
+                  pass
+              raise Rejected(400, "invalid_body")
+
+
+          def is_admin(groups):
+              # HTTP API may serialize the Cognito group list as a string.
+              if isinstance(groups, str):
+                  if groups == "Admins":
+                      return True
+                  try:
+                      groups = json.loads(groups)
+                  except ValueError:
+                      if not re.fullmatch(r"\[[\w.-]+(?:(?:, ?| )[\w.-]+)*\]", groups):
+                          return False
+                      groups = re.split("[, ]+", groups[1:-1])
+              return isinstance(groups, list) and "Admins" in groups
+
+
+          def progress(sub, patch):
+              key = {"pk": "USER#" + sub, "sk": "MATRICES"}
+              if patch is not None:
+                  p = patch.get("progress", {})
+                  if (not patch or set(patch) - {"progress", "last"}
+                          or patch.get("last", "") not in ("", *LESSONS)
+                          or not isinstance(p, dict)
+                          or any(k not in LESSONS or type(v) is not int or not 0 <= v <= 3
+                                 for k, v in p.items())):
+                      raise Rejected(400, "invalid_progress")
+
+              # Retry a lost race using a fresh strongly consistent read. A stale browser
+              # cannot undo quiz progress. The most recent nonempty lesson pointer wins.
+              db = table()
+              for _ in range(4):
+                  old = db.get_item(Key=key, ConsistentRead=True).get("Item", {})
+                  levels = {k: int(v) for k, v in old.get("progress", {}).items()}
+                  last = old.get("last", "")
+                  if patch is None:
+                      return {"progress": levels, "last": last}
+                  for k, v in p.items():
+                      levels[k] = max(v, levels.get(k, 0))
+                  data = {"progress": levels, "last": patch.get("last") or last}
+                  if old.get("progress") == levels and last == data["last"]:
+                      return data
+                  condition = {"ConditionExpression": "attribute_not_exists(pk)"}
+                  if old:
+                      condition = {"ConditionExpression": "#rev = :rev",
+                                   "ExpressionAttributeNames": {"#rev": "revision"},
+                                   "ExpressionAttributeValues": {":rev": old["revision"]}}
+                  try:
+                      db.put_item(Item={**key, **data, "revision": old.get("revision", 0) + 1},
+                                  **condition)
+                      return data
+                  except db.meta.client.exceptions.ConditionalCheckFailedException:
+                      continue
+              raise Rejected(409, "retry_sync")
+
+
+          def count_event(obj, now):
+              # Only aggregate counters. No event log, identifiers or client timestamps.
+              event_type = obj.get("type")
+              lesson = obj.get("lesson")
+              if event_type == "visit" and set(obj) == {"type"}:
+                  delta = {"visits": 1}
+              elif (event_type == "visit" and set(obj) == {"type", "first"}
+                    and obj["first"] in ("day", "month")):
+                  delta = {"visits": 1, "browsers": 1}
+                  if obj["first"] == "month":
+                      delta["monthStart"] = 1
+              elif (event_type in ("open", "complete") and lesson in LESSONS
+                    and set(obj) == {"type", "lesson"}):
+                  name = "opened" if event_type == "open" else "completed"
+                  delta = {name: 1, name + "_" + lesson: 1}
+              elif (event_type == "exam" and set(obj) == {"type", "score"}
+                    and type(obj["score"]) is int and 0 <= obj["score"] <= 10):
+                  delta = {"exams": 1, "scoreSum": obj["score"]}
+              else:
+                  raise Rejected(400, "invalid_event")
+              names = {"#ttl": "expires"}
+              values = {":ttl": int((now + timedelta(days=35)).timestamp())}
+              increments = []
+              for i, (name, value) in enumerate(delta.items()):
+                  names[f"#k{i}"] = name
+                  values[f":v{i}"] = value
+                  increments.append(f"#k{i} :v{i}")
+              table().update_item(
+                  Key={"pk": "DAILY", "sk": now.date().isoformat()},
+                  UpdateExpression="SET #ttl = :ttl ADD " + ", ".join(increments),
+                  ExpressionAttributeNames=names, ExpressionAttributeValues=values)
+
+
+          def stats(today):
+              dates = [(today - timedelta(days=i)).isoformat() for i in range(29, -1, -1)]
+              start = today.replace(day=1).isoformat()
+              # At most 31 items with a fixed set of bounded counters, well below 1 MB.
+              rows = table().query(
+                  KeyConditionExpression="pk = :pk AND sk BETWEEN :first AND :last",
+                  ExpressionAttributeValues={":pk": "DAILY", ":first": min(start, dates[0]), ":last": dates[-1]},
+                  ConsistentRead=True)["Items"]
+              monthly = sum(int(row.get("monthStart", 0)) for row in rows if row["sk"] >= start)
+              rows = [row for row in rows if row["sk"] >= dates[0]]
+              by_day = {row["sk"]: row for row in rows}
+              return {
+                  "monthBrowsers": monthly,
+                  "days": [{"date": date, **{k: int(by_day.get(date, {}).get(k, 0)) for k in COUNTERS}}
+                           for date in dates],
+                  "lessons": {lesson: {k: sum(int(row.get(k + "_" + lesson, 0)) for row in rows)
+                                       for k in ("opened", "completed")} for lesson in LESSONS}
+              }
+
+
+          def handler(event, context):
+              try:
+                  route = event.get("routeKey")
+                  if route not in ROUTES:
+                      return reply(404, {"error": "unknown_route"})
+                  headers = {k.lower(): v for k, v in event.get("headers", {}).items()}
+                  now = datetime.now(timezone.utc)
+                  if route == "POST /events":
+                      # Origin filters stray browser requests, not a proof of identity.
+                      if headers.get("origin") != os.environ["SITE_ORIGIN"]:
+                          raise Rejected(403, "invalid_origin")
+                      count_event(read(event, headers, 256), now)
+                      return reply(202, {"ok": True})
+
+                  # Trust only claims from the API Gateway JWT authorizer, never the body.
+                  claims = event.get("requestContext", {}).get("authorizer", {}).get("jwt", {}).get("claims", {})
+                  sub = claims.get("sub")
+                  if (not isinstance(sub, str) or not sub or len(sub) > 128
+                          or claims.get("token_use") != "access"):
+                      raise Rejected(401, "access_token_required")
+                  if route == "GET /stats":
+                      if not is_admin(claims.get("cognito:groups")):
+                          raise Rejected(403, "admin_required")
+                      return reply(200, stats(now.date()))
+                  patch = read(event, headers, 2048) if route == "PUT /progress" else None
+                  return reply(200, progress(sub, patch))
+              except Rejected as exc:
+                  return reply(exc.status, {"error": exc.code})
+              except Exception:
+                  # Keep payloads, headers and potentially identifying exception details out of logs.
+                  print("Math Foundations request failed")
+                  return reply(500, {"error": "service_error"})
+
+  Api:
+    Type: AWS::ApiGatewayV2::Api
+    Properties:
+      Name: !Ref 'AWS::StackName'
+      ProtocolType: HTTP
+      CorsConfiguration:
+        AllowOrigins: [!Ref SiteOrigin]
+        AllowMethods: [GET, PUT, POST, OPTIONS]
+        AllowHeaders: [authorization, content-type]
+        MaxAge: 600
+
+  Jwt:
+    Type: AWS::ApiGatewayV2::Authorizer
+    Properties:
+      Name: Cognito
+      ApiId: !Ref Api
+      AuthorizerType: JWT
+      IdentitySource: ['$request.header.Authorization']
+      JwtConfiguration:
+        Audience: [!Ref WebClient]
+        Issuer: !Sub 'https://cognito-idp.${AWS::Region}.${AWS::URLSuffix}/${Students}'
+
+  Integration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref Api
+      IntegrationType: AWS_PROXY
+      IntegrationMethod: POST
+      IntegrationUri: !Sub 'arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${Service.Arn}/invocations'
+      PayloadFormatVersion: '2.0'
+      TimeoutInMillis: 15000
+
+  GetProgress:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref Api
+      RouteKey: GET /progress
+      AuthorizationType: JWT
+      AuthorizerId: !Ref Jwt
+      AuthorizationScopes: [openid]
+      Target: !Sub 'integrations/${Integration}'
+
+  PutProgress:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref Api
+      RouteKey: PUT /progress
+      AuthorizationType: JWT
+      AuthorizerId: !Ref Jwt
+      AuthorizationScopes: [openid]
+      Target: !Sub 'integrations/${Integration}'
+
+  GetStats:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref Api
+      RouteKey: GET /stats
+      AuthorizationType: JWT
+      AuthorizerId: !Ref Jwt
+      AuthorizationScopes: [openid]
+      Target: !Sub 'integrations/${Integration}'
+
+  PostEvents:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref Api
+      RouteKey: POST /events
+      AuthorizationType: NONE
+      Target: !Sub 'integrations/${Integration}'
+
+  AllowGetProgress:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Service
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceAccount: !Ref 'AWS::AccountId'
+      SourceArn: !Sub 'arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/v1/GET/progress'
+
+  AllowPutProgress:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Service
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceAccount: !Ref 'AWS::AccountId'
+      SourceArn: !Sub 'arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/v1/PUT/progress'
+
+  AllowGetStats:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Service
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceAccount: !Ref 'AWS::AccountId'
+      SourceArn: !Sub 'arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/v1/GET/stats'
+
+  AllowPostEvents:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Service
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceAccount: !Ref 'AWS::AccountId'
+      SourceArn: !Sub 'arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/v1/POST/events'
+
+  Stage:
+    Type: AWS::ApiGatewayV2::Stage
+    DependsOn:
+      - GetProgress
+      - PutProgress
+      - GetStats
+      - PostEvents
+      - AllowGetProgress
+      - AllowPutProgress
+      - AllowGetStats
+      - AllowPostEvents
+    Properties:
+      ApiId: !Ref Api
+      StageName: v1
+      AutoDeploy: true
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 12
+        ThrottlingRateLimit: 5
+      RouteSettings:
+        'POST /events':
+          ThrottlingBurstLimit: 6
+          ThrottlingRateLimit: 2
+
+Outputs:
+  ApiBase:
+    Value: !Sub '${Api.ApiEndpoint}/v1'
+  ClientId:
+    Value: !Ref WebClient
+  Domain:
+    Value: !Sub 'https://${Login}.auth.${AWS::Region}.amazoncognito.com'
+  Region:
+    Value: !Ref 'AWS::Region'
+  UserPoolId:
+    Value: !Ref Students
+  FrontendConfig:
+    Description: Public browser config, no credentials. Opt in to aggregate telemetry separately.
+    Value: !Sub >-
+      window.MF_CONFIG = {"apiBase":"${Api.ApiEndpoint}/v1","clientId":"${WebClient}","domain":"https://${Login}.auth.${AWS::Region}.amazoncognito.com","region":"${AWS::Region}","userPoolId":"${Students}","analyticsEnabled":false};

@@ -1,0 +1,297 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Math Foundations - optional user progress and aggregate telemetry for a static HTTPS site.
+Parameters:
+  SiteUrl:
+    Type: String
+    Default: https://robert-lukowski.github.io/MATH/
+    Description: Exact HTTPS URL of the course directory, including its final slash. No query or fragment.
+    MaxLength: 1024
+    AllowedPattern: '^https://[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+(?:/[A-Za-z0-9_~-][A-Za-z0-9._~-]*)*/$'
+  SiteOrigin:
+    Type: String
+    Default: https://robert-lukowski.github.io
+    Description: Same HTTPS hostname without the path or final slash. Used by API Gateway and Lambda.
+    MaxLength: 260
+    AllowedPattern: '^https://[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$'
+
+Resources:
+  Students:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolTier: LITE
+      UsernameAttributes: [email]
+      AutoVerifiedAttributes: [email]
+      UsernameConfiguration:
+        CaseSensitive: false
+      UserAttributeUpdateSettings:
+        AttributesRequireVerificationBeforeUpdate: [email]
+      AdminCreateUserConfig:
+        AllowAdminCreateUserOnly: false
+      AccountRecoverySetting:
+        RecoveryMechanisms:
+          - Name: verified_email
+            Priority: 1
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 12
+          RequireLowercase: true
+          RequireUppercase: true
+          RequireNumbers: true
+          RequireSymbols: true
+      IssuerConfiguration:
+        Type: ORIGINAL
+
+  Admins:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      UserPoolId: !Ref Students
+      GroupName: Admins
+      Description: Read the aggregate progress dashboard
+
+  WebClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      UserPoolId: !Ref Students
+      ClientName: math-foundations-web
+      GenerateSecret: false
+      AllowedOAuthFlowsUserPoolClient: true
+      AllowedOAuthFlows: [code]
+      AllowedOAuthScopes: [openid, email]
+      SupportedIdentityProviders: [COGNITO]
+      CallbackURLs: [!Ref SiteUrl]
+      LogoutURLs: [!Ref SiteUrl]
+      PreventUserExistenceErrors: ENABLED
+      EnableTokenRevocation: true
+      ExplicitAuthFlows: [ALLOW_REFRESH_TOKEN_AUTH]
+      AccessTokenValidity: 60
+      IdTokenValidity: 60
+      RefreshTokenValidity: 1
+      TokenValidityUnits:
+        AccessToken: minutes
+        IdToken: minutes
+        RefreshToken: days
+
+  Login:
+    Type: AWS::Cognito::UserPoolDomain
+    Properties:
+      UserPoolId: !Ref Students
+      ManagedLoginVersion: 1
+      Domain: !Sub
+        - 'mf-${Unique}'
+        - Unique: !Select [2, !Split ['/', !Ref 'AWS::StackId']]
+
+  Records:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: RetainExceptOnCreate
+    UpdateReplacePolicy: Retain
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+        - AttributeName: sk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+        - AttributeName: sk
+          KeyType: RANGE
+      TimeToLiveSpecification:
+        AttributeName: expires
+        Enabled: true
+
+  ServiceLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      RetentionInDays: 7
+
+  ServiceRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: OnlyCourseDataAndLogs
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:PutItem
+                  - dynamodb:UpdateItem
+                  - dynamodb:Query
+                Resource: !GetAtt Records.Arn
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !GetAtt ServiceLogs.Arn
+
+  Service:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.13
+      Handler: index.handler
+      Role: !GetAtt ServiceRole.Arn
+      MemorySize: 128
+      Timeout: 12
+      LoggingConfig:
+        LogGroup: !Ref ServiceLogs
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref Records
+          SITE_ORIGIN: !Ref SiteOrigin
+      Code:
+        ZipFile: |
+          __HANDLER__
+
+  Api:
+    Type: AWS::ApiGatewayV2::Api
+    Properties:
+      Name: !Ref 'AWS::StackName'
+      ProtocolType: HTTP
+      CorsConfiguration:
+        AllowOrigins: [!Ref SiteOrigin]
+        AllowMethods: [GET, PUT, POST, OPTIONS]
+        AllowHeaders: [authorization, content-type]
+        MaxAge: 600
+
+  Jwt:
+    Type: AWS::ApiGatewayV2::Authorizer
+    Properties:
+      Name: Cognito
+      ApiId: !Ref Api
+      AuthorizerType: JWT
+      IdentitySource: ['$request.header.Authorization']
+      JwtConfiguration:
+        Audience: [!Ref WebClient]
+        Issuer: !Sub 'https://cognito-idp.${AWS::Region}.${AWS::URLSuffix}/${Students}'
+
+  Integration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref Api
+      IntegrationType: AWS_PROXY
+      IntegrationMethod: POST
+      IntegrationUri: !Sub 'arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${Service.Arn}/invocations'
+      PayloadFormatVersion: '2.0'
+      TimeoutInMillis: 15000
+
+  GetProgress:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref Api
+      RouteKey: GET /progress
+      AuthorizationType: JWT
+      AuthorizerId: !Ref Jwt
+      AuthorizationScopes: [openid]
+      Target: !Sub 'integrations/${Integration}'
+
+  PutProgress:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref Api
+      RouteKey: PUT /progress
+      AuthorizationType: JWT
+      AuthorizerId: !Ref Jwt
+      AuthorizationScopes: [openid]
+      Target: !Sub 'integrations/${Integration}'
+
+  GetStats:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref Api
+      RouteKey: GET /stats
+      AuthorizationType: JWT
+      AuthorizerId: !Ref Jwt
+      AuthorizationScopes: [openid]
+      Target: !Sub 'integrations/${Integration}'
+
+  PostEvents:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref Api
+      RouteKey: POST /events
+      AuthorizationType: NONE
+      Target: !Sub 'integrations/${Integration}'
+
+  AllowGetProgress:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Service
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceAccount: !Ref 'AWS::AccountId'
+      SourceArn: !Sub 'arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/v1/GET/progress'
+
+  AllowPutProgress:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Service
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceAccount: !Ref 'AWS::AccountId'
+      SourceArn: !Sub 'arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/v1/PUT/progress'
+
+  AllowGetStats:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Service
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceAccount: !Ref 'AWS::AccountId'
+      SourceArn: !Sub 'arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/v1/GET/stats'
+
+  AllowPostEvents:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Service
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceAccount: !Ref 'AWS::AccountId'
+      SourceArn: !Sub 'arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/v1/POST/events'
+
+  Stage:
+    Type: AWS::ApiGatewayV2::Stage
+    DependsOn:
+      - GetProgress
+      - PutProgress
+      - GetStats
+      - PostEvents
+      - AllowGetProgress
+      - AllowPutProgress
+      - AllowGetStats
+      - AllowPostEvents
+    Properties:
+      ApiId: !Ref Api
+      StageName: v1
+      AutoDeploy: true
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 12
+        ThrottlingRateLimit: 5
+      RouteSettings:
+        'POST /events':
+          ThrottlingBurstLimit: 6
+          ThrottlingRateLimit: 2
+
+Outputs:
+  ApiBase:
+    Value: !Sub '${Api.ApiEndpoint}/v1'
+  ClientId:
+    Value: !Ref WebClient
+  Domain:
+    Value: !Sub 'https://${Login}.auth.${AWS::Region}.amazoncognito.com'
+  Region:
+    Value: !Ref 'AWS::Region'
+  UserPoolId:
+    Value: !Ref Students
+  FrontendConfig:
+    Description: Public browser config, no credentials. Opt in to aggregate telemetry separately.
+    Value: !Sub >-
+      window.MF_CONFIG = {"apiBase":"${Api.ApiEndpoint}/v1","clientId":"${WebClient}","domain":"https://${Login}.auth.${AWS::Region}.amazoncognito.com","region":"${AWS::Region}","userPoolId":"${Students}","analyticsEnabled":false};

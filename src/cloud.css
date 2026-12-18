@@ -1,0 +1,15 @@
+.mf-account{margin-top:20px;padding-top:18px;border-top:1px solid var(--line);font-size:14px}
+.mf-account p{font-size:14px;margin:10px 0}
+.mf-account p:empty,.mf-report:empty{display:none}
+.mf-account>div{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.mf-account button{font-size:14px;padding:8px 12px}
+.mf-account label{display:flex;align-items:flex-start;gap:10px;cursor:pointer;margin-top:18px}
+.mf-account input{margin:2px 0;accent-color:var(--accent);height:18px;width:18px;flex-shrink:0}
+.mf-report{margin:18px 0;overflow:auto}
+.mf-report dl{display:grid;grid-template-columns:1fr auto;gap:6px}
+.mf-report dd{color:var(--accent);margin:0;font-weight:650;text-align:right}
+.mf-report table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.mf-report td,.mf-report th{text-align:right;border-top:1px solid var(--line);padding:7px 4px;vertical-align:top}
+.mf-report td:first-child,.mf-report th:first-child{text-align:left}
+.mf-report details{margin:12px 0}
+.mf-report summary{cursor:pointer;color:var(--accent);margin-bottom:8px}
